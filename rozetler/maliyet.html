@@ -53,7 +53,7 @@ h1 small{display:block;font:600 12px/1.4 Arial,sans-serif;color:var(--soluk)}
     if(f){
       var supa=P.supabase||25;
       h+='<section class="kart toplam"><small>Bu ay sonu tahmini Cloudflare faturası</small><b>'+dolar(f.toplam)+'</b><small>≈ '+sayi(f.toplam*DOLAR_TL)+' TL · ayın '+sayi(f.gecenGun,1)+'. günü / '+f.ayGun+' gün</small>'
-        +'<div class="not">Supabase Pro'ya geçince buna +'+supa+' $ eklenir (≈ '+sayi(supa*DOLAR_TL)+' TL).</div></section>';
+        +'<div class="not">Supabase Pro\'ya geçince buna +'+supa+' $ eklenir (≈ '+sayi(supa*DOLAR_TL)+' TL).</div></section>';
       var k=f.kalem,a=f.ayTahmini;
       h+='<section class="kart"><h2>📡 Canlı yayın (PK, DJ, ajans odaları) '+etiket(k.sfu)+'</h2>'
         +satir('Ay sonu tahmini trafik',sayi(a.sfuGB,1)+' GB')+cubuk(a.sfuGB,P.sfuDahil)
