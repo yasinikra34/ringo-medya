@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#050507">
+<script src="/assets/acilis/cam-damla.js?v=1"></script>
+<title data-i18n="ob.title">Profilini tamamla</title>
+<style>
+:root{color-scheme:light;--bg:#f7f4fc;--ink:#1c1830;--muted:#6e6787;--line:#e7e0f2;--field:#f1ecf8;--violet:#7b2fe0;--violet2:#5a17b8;--err:#d6264c}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+body{display:flex;justify-content:center}
+.wrap{width:100%;max-width:520px;min-height:100svh;display:flex;flex-direction:column;padding:0 22px calc(22px + env(safe-area-inset-bottom));background:linear-gradient(180deg,#e6dafb 0%,#f3eefb 150px,var(--bg) 280px)}
+h1{margin:calc(26px + env(safe-area-inset-top)) 0 22px;text-align:center;font-size:24px;font-weight:800;letter-spacing:-.01em}
+.avatar{position:relative;width:132px;height:132px;margin:0 auto 12px;border:0;padding:0;border-radius:50%;cursor:pointer;background:none;-webkit-tap-highlight-color:transparent}
+.avatar .face{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:linear-gradient(160deg,#8b3dff,#4a0fa0);color:#fff;font-weight:800;font-size:56px;line-height:1;font-family:inherit;box-shadow:0 10px 26px rgba(90,23,184,.28),inset 0 1px 0 rgba(255,255,255,.35)}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.avatar .cam{position:absolute;right:2px;bottom:2px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#a35bff,#7b2fe0);border:3px solid #fff;color:#fff;box-shadow:0 4px 12px rgba(90,23,184,.35)}
+.avatar.busy .face:after{content:"";position:absolute;inset:0;background:rgba(28,24,48,.45)}
+.hint{margin:0 6px 20px;text-align:center;color:var(--muted);font-size:14px;line-height:1.45}
+label.f{display:block;margin:0 0 14px}
+label.f>span{display:block;margin:0 0 6px 16px;color:var(--muted);font-size:12.5px;font-weight:700;letter-spacing:.02em}
+.in,select.in{display:block;width:100%;min-height:56px;padding:0 20px;border:1.5px solid transparent;border-radius:999px;background:var(--field);color:var(--ink);font-weight:600;font-size:17px;line-height:1;font-family:inherit;outline:none;-webkit-appearance:none;appearance:none}
+select.in{padding-right:44px;background:var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='15'%3E%3Cpath d='M1.5 1.5l6 6-6 6' fill='none' stroke='%231c1830' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") right 22px center no-repeat}
+select.in:invalid,.in.empty{color:#a39cb8}
+input[type=date].in{line-height:56px}
+input[type=date].in::-webkit-calendar-picker-indicator{opacity:.65}
+.in:focus{border-color:#b98af5;background:#fff}
+.in.bad{border-color:var(--err)}
+.seg{display:flex;min-height:56px;border-radius:999px;background:var(--field);overflow:hidden;border:1.5px solid transparent}
+.seg.bad{border-color:var(--err)}
+.seg button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;border:0;background:none;color:#8d86a3;font-weight:700;font-size:17px;line-height:1;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:linear-gradient(180deg,#a35bff,#7b2fe0);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.age{margin:-4px 0 16px 16px;color:var(--muted);font-size:12px}
+.consent{display:flex;gap:12px;align-items:flex-start;margin:4px 4px 18px;font-size:13.5px;line-height:1.55;color:#3d3654}
+.consent input{flex:0 0 auto;width:22px;height:22px;margin:1px 0 0;accent-color:var(--violet)}
+.consent.bad{color:var(--err)}
+.consent a{color:var(--violet2);font-weight:700;text-decoration:none}
+.go{display:block;width:100%;min-height:58px;margin:auto 0 0;border:1px solid #9b5cff;border-radius:999px;color:#fff;font-weight:800;font-size:19px;line-height:1;font-family:inherit;cursor:pointer;background:linear-gradient(180deg,#a35bff 0%,#7b2fe0 55%,#5a17b8 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 10px 24px rgba(90,23,184,.3)}
+.go[disabled]{opacity:.65}
+.msg{min-height:20px;margin:10px 4px 0;text-align:center;font-size:14px;line-height:1.45;color:var(--err)}
+.out{display:block;margin:10px auto 0;border:0;background:none;color:var(--muted);font-weight:600;font-size:13px;font-family:inherit;text-decoration:underline;cursor:pointer}
+.form{display:flex;flex-direction:column;flex:1}
+[hidden]{display:none!important}
+.ilgi{display:flex;flex-wrap:wrap;gap:7px;margin:0 4px}.ilgi button{min-height:38px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--field);color:var(--ink);font:700 13.5px/1 inherit;font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}.ilgi button[aria-pressed=true]{color:#fff;border-color:transparent;background:linear-gradient(100deg,#ff1fa8,#8a3cff 60%,#19c8ff)}.ilgi.bad button{border-color:var(--err)}
+/* Neon Enerji: siyah cilalı cam + cam damla (2026-11-21) */
+:root{color-scheme:dark;--bg:#050507;--ink:#f4f0ff;--muted:#a59fbd;--line:rgba(255,255,255,.1);--field:rgba(255,255,255,.07);--violet:#ff1fa8;--violet2:#19c8ff}
+.wrap{background:radial-gradient(120% 40% at 50% 0%,rgba(138,60,255,.16),transparent 70%),linear-gradient(180deg,#0b0b0f,#050507 300px)}
+.hero{display:block;width:92px;height:104px;margin:calc(8px + env(safe-area-inset-top)) auto -8px;background:var(--cam-damla) center/contain no-repeat}
+h1{margin:0 0 12px;font-size:22px;background:linear-gradient(90deg,#ff1fa8,#ffd21a 35%,#4cff3a 55%,#19c8ff 75%,#8a3cff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.avatar{width:96px;height:96px;margin-bottom:8px}
+.avatar .face{font-size:44px}
+.avatar .face{background:linear-gradient(160deg,#ff1fa8,#8a3cff 55%,#19c8ff)}
+.avatar .cam{width:40px;height:40px;background:linear-gradient(160deg,#ff1fa8,#8a3cff);border-color:#050507}
+.hint{margin-bottom:12px;font-size:13px}
+label.f{margin-bottom:10px}
+.in,select.in,.seg{min-height:50px}
+input[type=date].in{line-height:50px}
+.go{min-height:54px}
+.in,select.in{border-color:rgba(255,255,255,.08);color:var(--ink)}
+select.in{background-color:var(--field);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='15'%3E%3Cpath d='M1.5 1.5l6 6-6 6' fill='none' stroke='%23f4f0ff' stroke-width='2.2'/%3E%3C/svg%3E")}
+select.in option{color:#1c1830}
+select.in:invalid,.in.empty{color:#7d7795}
+.in:focus{border-color:#ff1fa8;background:rgba(255,255,255,.1)}
+.seg{border-color:rgba(255,255,255,.08)}
+.seg button{color:#a59fbd}
+.seg button[aria-pressed=true]{background:linear-gradient(160deg,#ff1fa8,#8a3cff 60%,#19c8ff)}
+.consent{color:#cfc9e4}
+.consent a{color:#19c8ff}
+.go{border:0;background:linear-gradient(150deg,#ff1fa8,#8a3cff 55%,#19c8ff);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 10px 24px rgba(138,60,255,.35)}
+input[type=date].in::-webkit-calendar-picker-indicator{filter:invert(1);opacity:.7}
+/* Doğum tarihi: kaydırmalı tekerlek (gün · ay · yıl), 2026-11-27 */
+button.in.date{text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.dp{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55)}
+.dp-box{width:100%;max-width:520px;padding:14px 18px calc(18px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;background:#111018;border-top:1px solid rgba(255,255,255,.1);animation:dpUp .2s ease-out}
+@keyframes dpUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+.dp-t{margin:0 0 8px;text-align:center;font-weight:800;font-size:17px}
+.dp-w{position:relative;display:flex;gap:10px;height:220px}
+.dp-w:before{content:"";position:absolute;left:0;right:0;top:88px;height:44px;border-top:1.5px solid rgba(255,255,255,.18);border-bottom:1.5px solid rgba(255,255,255,.18);pointer-events:none}
+.dp-c{flex:1;height:220px;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;-webkit-mask:linear-gradient(180deg,transparent,#000 35%,#000 65%,transparent);mask:linear-gradient(180deg,transparent,#000 35%,#000 65%,transparent)}
+.dp-c::-webkit-scrollbar{display:none}
+.dp-c div{height:44px;line-height:44px;text-align:center;scroll-snap-align:center;font-size:20px;font-weight:600;color:#f4f0ff;cursor:pointer}
+.dp-c .pad{scroll-snap-align:none;cursor:default}
+.dp .go{margin-top:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <i class="hero" aria-hidden="true"></i>
+  <h1 data-i18n="ob.title">Profilini tamamla</h1>
+  <form class="form" id="form" novalidate>
+    <button type="button" class="avatar" id="avatarBtn" aria-label="Fotoğraf ekle" data-i18n-attr="aria-label" data-i18n-aria-label="ob.photoAdd">
+      <span class="face" id="face"></span>
+      <span class="cam" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.2l1.3-2h6l1.3 2h1.2A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z" stroke="currentColor" stroke-width="1.9"/><circle cx="12" cy="12.4" r="3.4" stroke="currentColor" stroke-width="1.9"/></svg></span>
+    </button>
+    <input type="file" id="file" accept="image/*" hidden>
+    <p class="hint" id="hint" data-i18n="ob.photoHint">Arkadaşlarının seni tanıması için bir fotoğraf ekle (isteğe bağlı)</p>
+
+    <label class="f"><span data-i18n="ob.name">Adın</span>
+      <input class="in" id="name" maxlength="24" autocomplete="nickname" required>
+    </label>
+    <label class="f"><span data-i18n="ob.birth">Doğum tarihin</span>
+      <button type="button" class="in date empty" id="birthBtn">Doğum tarihin</button>
+      <input type="hidden" id="birth">
+    </label>
+    <div class="f" style="margin:0 0 14px"><span style="display:block;margin:0 0 6px 16px;color:var(--muted);font-size:12.5px;font-weight:700" data-i18n="ob.gender">Cinsiyet</span>
+      <div class="seg" id="gender" role="group">
+        <button type="button" data-g="male" aria-pressed="false"><span aria-hidden="true">♂</span><span data-i18n="ob.male">Erkek</span></button>
+        <button type="button" data-g="female" aria-pressed="false"><span aria-hidden="true">♀</span><span data-i18n="ob.female">Kadın</span></button>
+      </div>
+    </div>
+    <label class="f"><span data-i18n="ob.country">Ülke</span>
+      <select class="in" id="country" required><option value="" disabled selected data-i18n="ob.countryPh">Ülkeni seç</option></select>
+    </label>
+    <div class="f" id="ilgiRow" style="margin:0 0 14px"><span style="display:block;margin:0 0 8px 16px;color:var(--muted);font-size:12.5px;font-weight:700">İlgi alanların <small style="font-weight:600">(3–5 seç)</small></span>
+      <div class="ilgi" id="ilgi" role="group"></div>
+    </div>
+    <p class="age" data-i18n="ob.ageNote">Ringo 18 yaş ve üzeri içindir.</p>
+    <label class="consent" id="consentRow"><input type="checkbox" id="consent"><span id="consentText"></span></label>
+
+    <button class="go" id="go" type="submit" data-i18n="ob.continue">Devam Et</button>
+    <p class="msg" id="msg" role="alert" aria-live="polite"></p>
+    <button class="out" type="button" id="out" data-i18n="ob.signOut">Farklı hesapla giriş yap</button>
+  </form>
+</div>
+<div class="dp" id="dp" hidden>
+  <div class="dp-box" role="dialog" aria-modal="true">
+    <p class="dp-t" data-i18n="ob.birth">Doğum tarihin</p>
+    <div class="dp-w"><div class="dp-c" id="dpD"></div><div class="dp-c" id="dpM"></div><div class="dp-c" id="dpY"></div></div>
+    <button type="button" class="go" id="dpOk">Tamam</button>
+  </div>
+</div>
+<script src="/assets/ringo-i18n.js?v=site-i18n-v19"></script>
+<script src="/assets/ringo-kirp.js?v=2" defer></script>
+<script>
+(function () {
+  'use strict';
+  var I = window.RINGO_I18N, t = function (k) { return I ? I.t(k) : k; };
+  var A = window.hatchable && window.hatchable.auth;
+  var $ = function (id) { return document.getElementById(id); };
+  var form = $('form'), face = $('face'), file = $('file'), avatarBtn = $('avatarBtn'), hint = $('hint');
+  var nameEl = $('name'), birth = $('birth'), seg = $('gender'), country = $('country'), consent = $('consent');
+  var go = $('go'), msg = $('msg'), out = $('out');
+  var gender = '', hasPhoto = false;
+  var CODES = 'AD AE AF AG AI AL AM AO AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GT GU GW GY HK HN HR HT HU ID IE IL IM IN IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW'.split(' ');
+
+  function safeNext() {
+    var raw = new URLSearchParams(location.search).get('next') || '/';
+    if (typeof raw !== 'string' || raw.charAt(0) !== '/' || raw.charAt(1) === '/' || raw.indexOf('/onboarding') === 0) return '/';
+    for (var i = 0; i < raw.length; i++) { var c = raw.charCodeAt(i); if (c < 32 || c === 92 || c === 127) return '/'; }
+    return raw;
+  }
+  function esc(v) { return String(v).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function say(text) { msg.textContent = text || ''; }
+  function api(method, body) {
+    return fetch('/api/onboarding', { method: method, credentials: 'same-origin', headers: body ? { 'Content-Type': 'application/json', Accept: 'application/json' } : { Accept: 'application/json' }, body: body ? JSON.stringify(body) : undefined, cache: 'no-store' })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { d.__status = r.status; return d; }); });
+  }
+
+  /* ---------- metinler (dil değişince yenilenir) ---------- */
+  function link(href, key) { return '<a href="' + href + '" target="_blank" rel="noopener">' + esc(t(key)) + '</a>'; }
+  function renderConsent() {
+    $('consentText').innerHTML = esc(t('ob.consent')).replace('{terms}', link('/yasal/kullanim-kosullari.html', 'legal.terms')).replace('{rules}', link('/yasal/platform-kurallari.html', 'legal.rules')).replace('{privacy}', link('/yasal/gizlilik.html', 'legal.privacy'));
+  }
+  function renderCountries() {
+    var lang = (I && I.getLanguage()) || 'tr', dn = null;
+    try { dn = new Intl.DisplayNames([lang], { type: 'region' }); } catch (e) {}
+    var cur = country.value;
+    var guess = ((navigator.language || '').split('-')[1] || '').toUpperCase();
+    var top = ['TR'];
+    if (guess && guess !== 'TR' && CODES.indexOf(guess) !== -1) top.unshift(guess);
+    var name = function (c) { try { return (dn && dn.of(c)) || c; } catch (e) { return c; } };
+    var rest = CODES.filter(function (c) { return top.indexOf(c) === -1; }).map(function (c) { return [c, name(c)]; });
+    try { var col = new Intl.Collator(lang); rest.sort(function (a, b) { return col.compare(a[1], b[1]); }); } catch (e) {}
+    var html = '<option value="" disabled' + (cur ? '' : ' selected') + '>' + esc(t('ob.countryPh')) + '</option>';
+    html += top.map(function (c) { return '<option value="' + c + '">' + esc(name(c)) + '</option>'; }).join('');
+    html += '<option disabled>──────────</option>';
+    html += rest.map(function (r) { return '<option value="' + r[0] + '">' + esc(r[1]) + '</option>'; }).join('');
+    country.innerHTML = html;
+    if (cur) country.value = cur;
+  }
+  function renderFace() {
+    if (hasPhoto) return;
+    var n = (nameEl.value || '').trim();
+    face.textContent = n ? Array.from(n)[0].toLocaleUpperCase((I && I.getLanguage()) || 'tr') : 'R';
+  }
+  function renderAll() { renderConsent(); renderCountries(); renderFace(); if (typeof renderBirth === 'function') renderBirth(); }
+
+  /* ---------- 18 yaş sınırı tarih seçicide de ---------- */
+  (function () {
+    var d = new Date(); d.setFullYear(d.getFullYear() - 18);
+    birth.max = d.toISOString().slice(0, 10); birth.min = '1900-01-01';
+  })();
+  /* ---------- doğum tarihi tekerleği: gün · ay · yıl, kaydırıp bırakınca oturur ---------- */
+  var birthBtn = $('birthBtn'), dp = $('dp'), dpD = $('dpD'), dpM = $('dpM'), dpY = $('dpY'), dpOk = $('dpOk');
+  var ROW = 44, MIN_Y = 1900, sel = { d: 1, m: 0, y: 2000 };
+  var OK = { tr: 'Tamam', en: 'Done', de: 'Fertig', fr: 'OK', es: 'Listo', it: 'Fatto', pt: 'Pronto', ru: 'Готово', ar: 'تم', 'zh-Hans': '完成', ja: '完了', ko: '완료' };
+  function lang() { return (I && I.getLanguage()) || 'tr'; }
+  function maxY() { return +birth.max.slice(0, 4); }
+  function dim(y, m) { return new Date(Date.UTC(y, m + 1, 0)).getUTCDate(); }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function fill(col, items) { col.innerHTML = '<div class="pad"></div><div class="pad"></div>' + items.map(function (x, i) { return '<div data-i="' + i + '">' + esc(x) + '</div>'; }).join('') + '<div class="pad"></div><div class="pad"></div>'; }
+  function monthNames() { var f; try { f = new Intl.DateTimeFormat(lang(), { month: 'short', timeZone: 'UTC' }); } catch (e) {} var a = []; for (var i = 0; i < 12; i++) a.push(f ? f.format(new Date(Date.UTC(2000, i, 1))) : String(i + 1)); return a; }
+  function fillDays() { var n = dim(sel.y, sel.m), a = []; for (var i = 1; i <= n; i++) a.push(i); if (sel.d > n) sel.d = n; if (dpD.children.length - 4 !== n) { fill(dpD, a); dpD.scrollTop = (sel.d - 1) * ROW; } }
+  function idx(col) { return Math.max(0, Math.min(col.children.length - 5, Math.round(col.scrollTop / ROW))); }
+  function watch(col, onPick) {
+    var tm; col.addEventListener('scroll', function () { clearTimeout(tm); tm = setTimeout(function () { onPick(idx(col)); }, 90); }, { passive: true });
+    col.addEventListener('click', function (e) { var r = e.target.closest('[data-i]'); if (r) col.scrollTo({ top: +r.getAttribute('data-i') * ROW, behavior: 'smooth' }); });
+  }
+  watch(dpD, function (i) { sel.d = i + 1; });
+  watch(dpM, function (i) { sel.m = i; fillDays(); });
+  watch(dpY, function (i) { sel.y = MIN_Y + i; fillDays(); });
+  function renderBirth() {
+    var v = birth.value;
+    birthBtn.classList.toggle('empty', !v);
+    if (!v) { birthBtn.textContent = t('ob.birth'); return; }
+    var p = v.split('-'), dt = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2]));
+    try { birthBtn.textContent = dt.toLocaleDateString(lang(), { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }); } catch (e) { birthBtn.textContent = p[2] + '.' + p[1] + '.' + p[0]; }
+  }
+  function openDp() {
+    if (birth.value) { var p = birth.value.split('-'); sel = { y: +p[0], m: +p[1] - 1, d: +p[2] }; } else sel = { d: 1, m: 0, y: Math.min(2000, maxY()) };
+    var ys = []; for (var y = MIN_Y; y <= maxY(); y++) ys.push(y);
+    fill(dpM, monthNames()); fill(dpY, ys); dpD.innerHTML = '';
+    dpOk.textContent = OK[lang()] || OK.en;
+    dp.hidden = false;
+    fillDays(); dpD.scrollTop = (sel.d - 1) * ROW; dpM.scrollTop = sel.m * ROW; dpY.scrollTop = (sel.y - MIN_Y) * ROW;
+  }
+  birthBtn.addEventListener('click', openDp);
+  dp.addEventListener('click', function (e) { if (e.target === dp) dp.hidden = true; });
+  dpOk.addEventListener('click', function () {
+    sel.d = idx(dpD) + 1; sel.m = idx(dpM); sel.y = MIN_Y + idx(dpY); if (sel.d > dim(sel.y, sel.m)) sel.d = dim(sel.y, sel.m);
+    birth.value = sel.y + '-' + pad2(sel.m + 1) + '-' + pad2(sel.d);
+    dp.hidden = true; birthBtn.classList.remove('bad'); say(''); renderBirth();
+  });
+  nameEl.addEventListener('input', function () { nameEl.classList.remove('bad'); renderFace(); });
+  country.addEventListener('change', function () { country.classList.remove('bad'); });
+  consent.addEventListener('change', function () { $('consentRow').classList.remove('bad'); });
+  form.addEventListener('input', function () { say(''); });
+  form.addEventListener('change', function () { say(''); });
+  seg.addEventListener('click', function () { say(''); });
+  seg.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-g]'); if (!b) return;
+    gender = b.getAttribute('data-g');
+    seg.querySelectorAll('[data-g]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+    seg.classList.remove('bad');
+  });
+
+  /* ---------- fotoğraf (isteğe bağlı): telefonda 900 px JPG'ye küçültülüp yüklenir ---------- */
+  avatarBtn.addEventListener('click', function () { file.click(); });
+  function shrink(f) {
+    return new Promise(function (resolve) {
+      var url = URL.createObjectURL(f), img = new Image();
+      img.onload = function () {
+        var max = 900, s = Math.min(1, max / Math.max(img.width, img.height));
+        var c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+        c.toBlob(function (b) { resolve(b || f); }, 'image/jpeg', 0.86);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); resolve(f); };
+      img.src = url;
+    });
+  }
+  file.addEventListener('change', function () {
+    var f0 = file.files && file.files[0]; if (!f0) return;
+    // WhatsApp gibi yuvarlak kırpma (ringo-kirp.js); vazgeçerse hiçbir şey yüklenmez
+    (window.RingoKirp ? window.RingoKirp.ac(f0, { daire: true }) : Promise.resolve(f0)).then(function (f) {
+    if (!f) { file.value = ''; return; }
+    avatarBtn.classList.add('busy'); hint.textContent = t('ob.photoUploading'); say('');
+    return shrink(f).then(function (blob) {
+      var fd = new FormData(); fd.append('file', blob, 'avatar.jpg');
+      return fetch('/api/profile/avatar', { method: 'POST', credentials: 'same-origin', body: fd }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok) throw new Error(d.error || t('ob.photoFailed')); return d; }); });
+    }).then(function (d) {
+      hasPhoto = true; face.innerHTML = '<img alt="" src="' + esc(d.avatar_url) + '">'; hint.textContent = t('ob.photoHint');
+    }).catch(function (e) { hint.textContent = t('ob.photoHint'); say(e.message || t('ob.photoFailed')); })
+      .then(function () { avatarBtn.classList.remove('busy'); file.value = ''; });
+    });
+  });
+
+  /* ---------- ilgi alanları (lib/ilgi.js kataloğu; 3–5) ---------- */
+  var ILGI = [['oyun','🎮','Oyun'],['muzik','🎵','Müzik'],['sohbet','💬','Sohbet'],['astroloji','🔮','Astroloji'],['spor','⚽','Spor'],['film','🎬','Film & Dizi'],
+    ['dertlesme','🫂','Dertleşme'],['yemek','🍳','Yemek'],['seyahat','✈️','Seyahat'],['teknoloji','💻','Teknoloji'],['moda','👗','Moda & Güzellik'],['kitap','📚','Kitap']];
+  var ilgiSec = [], ilgiEl = $('ilgi');
+  ilgiEl.innerHTML = ILGI.map(function (x) { return '<button type="button" data-ilgi="' + x[0] + '" aria-pressed="false">' + x[1] + ' ' + esc(x[2]) + '</button>'; }).join('');
+  ilgiEl.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-ilgi]'); if (!b) return;
+    var k = b.getAttribute('data-ilgi'), i = ilgiSec.indexOf(k);
+    if (i >= 0) ilgiSec.splice(i, 1); else { if (ilgiSec.length >= 5) return say('En çok 5 ilgi alanı seçebilirsin.'); ilgiSec.push(k); }
+    b.setAttribute('aria-pressed', String(i < 0)); ilgiEl.classList.remove('bad'); say('');
+  });
+
+  /* ---------- gönder ---------- */
+  form.addEventListener('submit', function (e) {
+    e.preventDefault(); say('');
+    var name = (nameEl.value || '').replace(/\s+/g, ' ').trim(), len = Array.from(name).length;
+    if (len < 2 || len > 24) { nameEl.classList.add('bad'); nameEl.focus(); return say(t('ob.errName')); }
+    if (!birth.value) { birthBtn.classList.add('bad'); return say(t('ob.errBirth')); }
+    if (birth.value > birth.max) { birthBtn.classList.add('bad'); return say(t('ob.errUnder')); }
+    if (!gender) { seg.classList.add('bad'); return say(t('ob.errGender')); }
+    if (!country.value) { country.classList.add('bad'); return say(t('ob.errCountry')); }
+    if (ilgiSec.length < 3) { ilgiEl.classList.add('bad'); return say('En az 3 ilgi alanı seç.'); }
+    if (!consent.checked) { $('consentRow').classList.add('bad'); return say(t('ob.errConsent')); }
+    go.disabled = true; go.textContent = t('ob.saving');
+    api('POST', { display_name: name, birth_date: birth.value, gender: gender, country: country.value, accept: true, ilgi: ilgiSec }).then(function (d) {
+      if (d && d.ok) { try { localStorage.setItem('ringo_ob_ok', '1'); sessionStorage.removeItem('ringo_acilis'); } catch (e) {} location.replace(safeNext()); return; } // formdan sonra açılış ekranı görünsün
+      var map = { name: 'ob.errName', birth: 'ob.errBirth', underage: 'ob.errUnder', gender: 'ob.errGender', country: 'ob.errCountry', consent: 'ob.errConsent' };
+      say(map[d && d.code] ? t(map[d.code]) : (d && (/^email_/.test(d.code || '') || d.code === 'ilgi') && d.error) || t('ob.errSave')); // e-posta engeli: sunucunun açıklaması
+    }).catch(function () { say(t('ob.errSave')); })
+      .then(function () { go.disabled = false; go.textContent = t('ob.continue'); });
+  });
+
+  out.addEventListener('click', function () {
+    var done = function () { location.replace('/login.html?next=' + encodeURIComponent(safeNext())); };
+    if (A && A.signOut) A.signOut().then(done, done); else done();
+  });
+
+  /* ---------- açılış ---------- */
+  renderAll();
+  if (I) I.subscribe(renderAll);
+  var boot = function () {
+    api('GET').then(function (d) {
+      if (d.__status === 401 || d.__status === 403) { location.replace('/login.html?next=' + encodeURIComponent('/onboarding.html?next=' + encodeURIComponent(safeNext()))); return; }
+      if (d.completed) { location.replace(safeNext()); return; }
+      var p = d.profile || {};
+      if (p.display_name && !nameEl.value) nameEl.value = p.display_name;
+      if (p.avatar_url) { hasPhoto = true; face.innerHTML = '<img alt="" src="' + esc(p.avatar_url) + '">'; }
+      var x = d.data;
+      if (x) { birth.value = String(x.birth_date || '').slice(0, 10); renderBirth(); if (x.country) country.value = x.country; if (x.gender) { var b = seg.querySelector('[data-g="' + x.gender + '"]'); if (b) b.click(); } }
+      renderFace();
+    }).catch(function () { renderFace(); });
+  };
+  if (A && A.getSession) A.getSession().then(function (s) { if (!s || !s.user) location.replace('/login.html?next=' + encodeURIComponent('/onboarding.html?next=' + encodeURIComponent(safeNext()))); else boot(); }).catch(boot);
+  else boot();
+})();
+</script>
+</body>
+</html>
