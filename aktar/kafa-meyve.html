@@ -74,6 +74,7 @@
 (function () {
   'use strict';
   var CDN = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+  var YEDEK = '/assets/vendor/mp-vision-0.10.14'; // dış ağ açılmazsa kendi sunucumuzdaki kopya
   var MODEL = '/assets/ar-model/blaze_face_short_range.tflite';
   var SURE = 60;
   var MEYVELER = ['🍓', '🍉', '🍌', '🍇', '🍍', '🍒', '🍑', '🍎', '🥝', '🍊'];
@@ -88,18 +89,33 @@
   var dedektor = null, video = $('v'), akis = null, hedefX = 0.5, sonYuz = 0, kamera = false;
   function durum(t) { $('durum').textContent = t || ''; }
   function zamanAsimi(p, ms) { return Promise.race([p, new Promise(function (_, r) { setTimeout(function () { r(new Error('zaman')); }, ms); })]); }
-  async function kameraAc() {
+  async function kameraBaslat() {
+    if (akis) return;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('Bu cihazda kamera desteklenmiyor.');
     akis = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 480 }, height: { ideal: 640 } }, audio: false });
     video.srcObject = akis; await video.play().catch(function () {});
-    durum('Yüz takibi yükleniyor… (ilk seferde biraz sürer)');
-    var vision = await zamanAsimi(import(CDN + '/vision_bundle.mjs'), 20000);
-    var dosyalar = await zamanAsimi(vision.FilesetResolver.forVisionTasks(CDN + '/wasm'), 25000);
-    var ayar = function (d) { return { baseOptions: { modelAssetPath: MODEL, delegate: d }, runningMode: 'VIDEO', minDetectionConfidence: 0.5 }; };
-    try { dedektor = await vision.FaceDetector.createFromOptions(dosyalar, ayar('GPU')); }
-    catch (_) { dedektor = await vision.FaceDetector.createFromOptions(dosyalar, ayar('CPU')); }
+    $('ayna').style.display = 'block';
   }
-  function kameraKapat() { try { if (akis) akis.getTracks().forEach(function (t) { t.stop(); }); } catch (_) {} akis = null; }
+  async function dedektorYukle(kok) {
+    var vision = await zamanAsimi(import(kok + '/vision_bundle.mjs'), 15000);
+    var dosyalar = await zamanAsimi(vision.FilesetResolver.forVisionTasks(kok + '/wasm'), 25000);
+    var ayar = function (d) { return { baseOptions: { modelAssetPath: MODEL, delegate: d }, runningMode: 'VIDEO', minDetectionConfidence: 0.5 }; };
+    try { return await vision.FaceDetector.createFromOptions(dosyalar, ayar('GPU')); }
+    catch (_) { return await vision.FaceDetector.createFromOptions(dosyalar, ayar('CPU')); }
+  }
+  async function kameraAc() {
+    await kameraBaslat();
+    if (dedektor) return; // ikinci oyunda yeniden yüklenmez
+    durum('Yüz takibi yükleniyor… (ilk seferde biraz sürer)');
+    try { dedektor = await dedektorYukle(CDN); }
+    catch (_) { durum('Yedek sunucudan yükleniyor…'); dedektor = await dedektorYukle(YEDEK); }
+  }
+  // Kamera yalnız oyun sırasında açık: oyun bitince, arka plana alınınca ve sayfadan çıkınca kapanır.
+  function kameraKapat() {
+    try { if (akis) akis.getTracks().forEach(function (t) { t.stop(); }); } catch (_) {}
+    akis = null; try { video.srcObject = null; } catch (_) {}
+    $('ayna').style.display = 'none'; $('burun').style.display = 'none';
+  }
   var sonTs = -1, kare = 0;
   function yuzOku() {
     if (!dedektor || video.readyState < 2) return;
@@ -185,7 +201,7 @@
     requestAnimationFrame(dongu);
   }
   function bitir(o, gecen) {
-    o.bitti = true;
+    o.bitti = true; kameraKapat();
     $('sonucSkor').textContent = o.skor;
     $('sonucEmoji').textContent = o.skor >= 50 ? '🏆' : o.skor >= 30 ? '🎉' : o.skor >= 15 ? '😄' : '🙂';
     $('sonucYazi').textContent = o.can <= 0 ? 'Acı biber seni yakaladı! 🌶️' : 'Süre bitti — harika oynadın!';
@@ -208,7 +224,7 @@
   $('kameraBtn').onclick = async function () {
     var b = this; b.disabled = true; $('dokunBtn').disabled = true; durum('Kamera açılıyor…');
     try {
-      await kameraAc(); kamera = true; $('ayna').style.display = 'block'; durum('');
+      await kameraAc(); kamera = true; durum('');
       baslat();
     } catch (e) {
       kameraKapat(); kamera = false; dedektor = null;
@@ -217,10 +233,15 @@
     }
   };
   $('dokunBtn').onclick = function () { kamera = false; baslat(); };
-  $('tekrarBtn').onclick = function () { baslat(); };
+  $('tekrarBtn').onclick = async function () {
+    var b = this;
+    if (kamera) { b.disabled = true; try { await kameraBaslat(); } catch (_) { kamera = false; } b.disabled = false; }
+    baslat();
+  };
   var gizlendi = 0; // arka plana alınınca süre durur
-  document.addEventListener('visibilitychange', function () { if (!oyun || oyun.bitti) return; if (document.hidden) gizlendi = performance.now(); else if (gizlendi) { var f = performance.now() - gizlendi; oyun.basla += f; oyun.son += f; gizlendi = 0; } });
-  addEventListener('pagehide', kameraKapat);
+  document.addEventListener('visibilitychange', function () { if (!oyun || oyun.bitti) return; if (document.hidden) { gizlendi = performance.now(); if (kamera) kameraKapat(); } else if (gizlendi) { var f = performance.now() - gizlendi; oyun.basla += f; oyun.son += f; gizlendi = 0; if (kamera) kameraBaslat().catch(function () { kamera = false; }); } });
+  addEventListener('pagehide', kameraKapat); addEventListener('beforeunload', kameraKapat);
+  document.addEventListener('visibilitychange', function () { if (document.hidden && (!oyun || oyun.bitti)) kameraKapat(); });
 })();
 </script>
 </body>
