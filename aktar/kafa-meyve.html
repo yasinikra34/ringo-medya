@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Kafa Kafaya Meyve · Ringo</title>
+<meta name="theme-color" content="#ffffff">
+<!-- AR oyun: başını sağa sola oynatarak sepeti yönet, meyveleri topla, acı biberden kaç.
+     Yüz takibi telefonda (MediaPipe FaceDetector, model /assets/ar-model/); görüntü hiçbir yere gönderilmez.
+     Kamera yoksa / izin verilmezse dokunmatik modda oynanır. Sunucu: /api/skill-games/start|finish (game: kafa-meyve).
+     Ödül yalnız profil XP'si (skor basamakları günde bir kez). Puan/jeton yok. -->
+<style>
+  :root{--pembe:#ff2bd6;--mor:#9b2bff;--mavi:#2d6bff;--cyan:#00d4ff;--sari:#ffd23f;--yazi:#1d1230;--soluk:#6b5b84}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;background:#fff;color:var(--yazi);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+  #sahne{position:fixed;inset:0;background:radial-gradient(120% 70% at 50% 0%,#fff 0%,#fbf6ff 45%,#f1f6ff 100%)}
+  canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  #ust{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 12px 8px;z-index:3;pointer-events:none}
+  .rozet{padding:7px 12px;border-radius:999px;background:#fff;box-shadow:0 8px 20px -12px rgba(155,43,255,.7);font-weight:900;font-size:15px}
+  #skor{background:linear-gradient(100deg,var(--pembe),var(--mor) 60%,var(--mavi));color:#fff}
+  #canlar{letter-spacing:2px}
+  #ayna{position:absolute;right:12px;top:calc(56px + env(safe-area-inset-top));width:92px;height:122px;border-radius:20px;overflow:hidden;z-index:3;border:3px solid transparent;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(135deg,var(--pembe),var(--mor),var(--mavi),var(--cyan)) border-box;box-shadow:0 10px 24px -14px rgba(155,43,255,.9);display:none}
+  #ayna video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+  #ayna i{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--pembe);box-shadow:0 0 0 3px #fff,0 0 12px var(--pembe);display:none}
+  .katman{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(255,255,255,.78);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  .kart{width:min(420px,100%);padding:22px 18px;border-radius:26px;background:#fff;text-align:center;box-shadow:0 24px 60px -30px rgba(155,43,255,.8);border:1px solid #efe7fb}
+  .kart h1{margin:4px 0 6px;font-size:26px;font-weight:950;background:linear-gradient(100deg,var(--pembe),var(--mor) 50%,var(--mavi));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .kart p{margin:6px 0;color:var(--soluk);font-size:14px;line-height:1.45}
+  .buyuk{font-size:54px;line-height:1}
+  .btn{display:block;width:100%;min-height:52px;margin-top:12px;border:0;border-radius:999px;color:#fff;font:900 16px system-ui,sans-serif;background:linear-gradient(100deg,var(--pembe),var(--mor) 55%,var(--mavi));box-shadow:0 12px 24px -14px rgba(155,43,255,.95);cursor:pointer}
+  .btn.ikinci{background:#f4eefe;color:var(--mor);box-shadow:none}
+  .btn[disabled]{opacity:.55}
+  .kucuk{font-size:12px!important;opacity:.85}
+  .kurallar{display:flex;justify-content:center;gap:14px;margin:10px 0 2px;font-size:13px;font-weight:800;color:var(--yazi)}
+  #sonuc .skor{font-size:56px;font-weight:950;margin:4px 0;background:linear-gradient(100deg,var(--pembe),var(--mavi));-webkit-background-clip:text;background-clip:text;color:transparent}
+  #xp{display:inline-block;margin-top:4px;padding:6px 12px;border-radius:999px;background:#fff6d6;color:#9a6a00;font-weight:900;font-size:14px}
+  #durum{min-height:18px;margin-top:8px;font-size:13px;font-weight:700;color:var(--mor)}
+  #ipucu{position:absolute;left:50%;bottom:calc(150px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:3;padding:8px 14px;border-radius:999px;background:#fff;box-shadow:0 8px 20px -12px rgba(155,43,255,.7);font-weight:800;font-size:13px;white-space:nowrap;transition:opacity .6s;pointer-events:none}
+  .gizli{display:none!important}
+</style>
+</head>
+<body>
+<div id="sahne">
+  <canvas id="c"></canvas>
+  <div id="ust"><span class="rozet" id="skor">0</span><span class="rozet" id="sure">60</span><span class="rozet" id="canlar">❤️❤️❤️</span></div>
+  <div id="ayna"><video id="v" playsinline muted autoplay></video><i id="burun"></i></div>
+  <div id="ipucu" class="gizli"></div>
+
+  <div class="katman" id="giris">
+    <div class="kart">
+      <div class="buyuk">🧺🍓</div>
+      <h1>Kafa Kafaya Meyve</h1>
+      <p>Başını <b>sağa sola</b> oynat, sepet seninle gelsin. Meyveleri topla, <b>acı biberden</b> kaç!</p>
+      <div class="kurallar"><span>🍓 +1</span><span>⭐ +2</span><span>🌶️ −1 can</span></div>
+      <button class="btn" id="kameraBtn">📷 Kamerayla oyna</button>
+      <button class="btn ikinci" id="dokunBtn">👆 Dokunarak oyna</button>
+      <p class="kucuk">🔒 Kamera görüntün telefonundan hiçbir yere gönderilmez, kaydedilmez.</p>
+      <div id="durum"></div>
+    </div>
+  </div>
+
+  <div class="katman gizli" id="sonuc">
+    <div class="kart">
+      <div class="buyuk" id="sonucEmoji">🎉</div>
+      <div class="skor" id="sonucSkor">0</div>
+      <p id="sonucYazi">meyve topladın</p>
+      <div id="xp" class="gizli"></div>
+      <p id="sonucNot" class="kucuk"></p>
+      <button class="btn" id="tekrarBtn">Tekrar oyna</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  'use strict';
+  var CDN = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+  var MODEL = '/assets/ar-model/blaze_face_short_range.tflite';
+  var SURE = 60;
+  var MEYVELER = ['🍓', '🍉', '🍌', '🍇', '🍍', '🍒', '🍑', '🍎', '🥝', '🍊'];
+
+  var c = document.getElementById('c'), x = c.getContext('2d');
+  var $ = function (id) { return document.getElementById(id); };
+  var W = 0, H = 0, DPR = 1;
+  function boyut() { DPR = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; c.width = W * DPR; c.height = H * DPR; x.setTransform(DPR, 0, 0, DPR, 0, 0); }
+  addEventListener('resize', boyut); boyut();
+
+  // ---- Yüz takibi ----
+  var dedektor = null, video = $('v'), akis = null, hedefX = 0.5, sonYuz = 0, kamera = false;
+  function durum(t) { $('durum').textContent = t || ''; }
+  function zamanAsimi(p, ms) { return Promise.race([p, new Promise(function (_, r) { setTimeout(function () { r(new Error('zaman')); }, ms); })]); }
+  async function kameraAc() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('Bu cihazda kamera desteklenmiyor.');
+    akis = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 480 }, height: { ideal: 640 } }, audio: false });
+    video.srcObject = akis; await video.play().catch(function () {});
+    durum('Yüz takibi yükleniyor… (ilk seferde biraz sürer)');
+    var vision = await zamanAsimi(import(CDN + '/vision_bundle.mjs'), 20000);
+    var dosyalar = await zamanAsimi(vision.FilesetResolver.forVisionTasks(CDN + '/wasm'), 25000);
+    var ayar = function (d) { return { baseOptions: { modelAssetPath: MODEL, delegate: d }, runningMode: 'VIDEO', minDetectionConfidence: 0.5 }; };
+    try { dedektor = await vision.FaceDetector.createFromOptions(dosyalar, ayar('GPU')); }
+    catch (_) { dedektor = await vision.FaceDetector.createFromOptions(dosyalar, ayar('CPU')); }
+  }
+  function kameraKapat() { try { if (akis) akis.getTracks().forEach(function (t) { t.stop(); }); } catch (_) {} akis = null; }
+  var sonTs = -1, kare = 0;
+  function yuzOku() {
+    if (!dedektor || video.readyState < 2) return;
+    if ((kare++ & 1) === 1) return; // her iki karede bir: eski telefonlar ısınmasın
+    var ts = performance.now(); if (ts <= sonTs) return; sonTs = ts;
+    var r; try { r = dedektor.detectForVideo(video, ts); } catch (_) { return; }
+    var d = r && r.detections && r.detections[0]; if (!d) return;
+    var nx = null, ny = null;
+    if (d.keypoints && d.keypoints[2]) { nx = d.keypoints[2].x; ny = d.keypoints[2].y; }
+    else if (d.boundingBox) { nx = (d.boundingBox.originX + d.boundingBox.width / 2) / (video.videoWidth || 1); ny = (d.boundingBox.originY + d.boundingBox.height / 2) / (video.videoHeight || 1); }
+    if (nx == null) return;
+    var ayna = 1 - nx; // ön kamera ayna
+    hedefX = Math.max(0, Math.min(1, 0.5 + (ayna - 0.5) * 2.4)); // küçük baş hareketi = büyük sepet hareketi
+    sonYuz = ts;
+    var b = $('burun'); b.style.display = 'block'; b.style.left = (ayna * 100) + '%'; b.style.top = (ny * 100) + '%';
+  }
+
+  // ---- Dokunmatik / klavye ----
+  function dokun(e) { var t = e.touches ? e.touches[0] : e; if (!t || kamera) return; hedefX = Math.max(0, Math.min(1, t.clientX / W)); }
+  c.addEventListener('touchstart', dokun, { passive: true }); c.addEventListener('touchmove', dokun, { passive: true });
+  c.addEventListener('mousemove', function (e) { if (e.buttons || !('ontouchstart' in window)) dokun(e); });
+  addEventListener('keydown', function (e) { if (e.key === 'ArrowLeft') hedefX = Math.max(0, hedefX - 0.08); if (e.key === 'ArrowRight') hedefX = Math.min(1, hedefX + 0.08); });
+
+  // ---- Oyun ----
+  var oyun = null, oturum = null;
+  function sesli(_, a) { try { if (navigator.vibrate) navigator.vibrate(a || 15); } catch (_) {} }
+  function api(url, body) {
+    return fetch(url, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok) { var e = new Error(d.error || 'Hata'); e.status = r.status; throw e; } return d; }); });
+  }
+  function baslat() {
+    $('giris').classList.add('gizli'); $('sonuc').classList.add('gizli');
+    oturum = null;
+    api('/api/skill-games/start', { game: 'kafa-meyve', mode: 'arcade' }).then(function (d) { oturum = d.session_id; }).catch(function () {});
+    oyun = { skor: 0, meyve: 0, can: 3, basla: performance.now(), son: performance.now(), nesneler: [], uret: 0, x: hedefX, efekt: [], seri: 0, enSeri: 0, bitti: false };
+    $('canlar').textContent = '❤️❤️❤️'; $('skor').textContent = '0';
+    ipucu(kamera ? 'Başını sağa sola oynat 👈🙂👉' : 'Parmağını sağa sola kaydır 👆');
+    requestAnimationFrame(dongu);
+  }
+  var ipT = 0;
+  function ipucu(t) { var e = $('ipucu'); e.textContent = t; e.classList.remove('gizli'); e.style.opacity = '1'; clearTimeout(ipT); ipT = setTimeout(function () { e.style.opacity = '0'; }, 3200); }
+
+  function uret(o, gecen) {
+    var hiz = 1 + gecen / 40;                      // zamanla hızlanır
+    var r = Math.random(), tur = r < 0.18 + gecen / 600 ? 'biber' : (r > 0.93 ? 'yildiz' : 'meyve');
+    var em = tur === 'biber' ? '🌶️' : tur === 'yildiz' ? '⭐' : MEYVELER[(Math.random() * MEYVELER.length) | 0];
+    o.nesneler.push({ x: 0.08 + Math.random() * 0.84, y: -40, v: (150 + Math.random() * 90) * hiz, tur: tur, em: em, d: (Math.random() - .5) * 2 });
+  }
+  function sepetCiz(o) {
+    var sx = o.x * W, sy = H - 110;
+    var g = x.createLinearGradient(sx - 60, 0, sx + 60, 0); g.addColorStop(0, '#ff2bd6'); g.addColorStop(.5, '#9b2bff'); g.addColorStop(1, '#2d6bff');
+    x.save(); x.shadowColor = 'rgba(155,43,255,.55)'; x.shadowBlur = 24; x.fillStyle = g;
+    x.beginPath(); x.ellipse(sx, sy + 34, 62, 12, 0, 0, Math.PI * 2); x.fill(); x.restore();
+    x.font = '84px system-ui,"Apple Color Emoji","Segoe UI Emoji"'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText('🧺', sx, sy); return { x: sx, y: sy };
+  }
+  function dongu(t) {
+    var o = oyun; if (!o || o.bitti) return;
+    var dt = Math.min(0.05, (t - o.son) / 1000); o.son = t;
+    var gecen = (t - o.basla) / 1000, kalan = Math.max(0, SURE - gecen);
+    if (kamera) yuzOku();
+    if (kamera && t - sonYuz > 1500 && gecen > 1) ipucu('Yüzün görünmüyor — telefona bak 🙂');
+    o.x += (hedefX - o.x) * Math.min(1, dt * 14);
+    o.uret -= dt; if (o.uret <= 0) { uret(o, gecen); o.uret = Math.max(0.38, 0.95 - gecen / 110); }
+    x.clearRect(0, 0, W, H);
+    var s = sepetCiz(o);
+    x.font = '46px system-ui,"Apple Color Emoji","Segoe UI Emoji"';
+    for (var i = o.nesneler.length - 1; i >= 0; i--) {
+      var n = o.nesneler[i]; n.y += n.v * dt; var nx = n.x * W;
+      if (n.y > s.y - 40 && n.y < s.y + 24 && Math.abs(nx - s.x) < 62) {
+        o.nesneler.splice(i, 1);
+        if (n.tur === 'biber') { o.can--; o.seri = 0; sesli(0, [40, 30, 40]); o.efekt.push({ x: nx, y: s.y - 50, t: '−❤️', r: '#ff2b5e', a: 1 }); $('canlar').textContent = '❤️'.repeat(Math.max(0, o.can)) + '🤍'.repeat(3 - Math.max(0, o.can)); }
+        else { var p = n.tur === 'yildiz' ? 2 : 1; o.skor += p; o.meyve++; o.seri++; o.enSeri = Math.max(o.enSeri, o.seri); sesli(); o.efekt.push({ x: nx, y: s.y - 50, t: '+' + p, r: n.tur === 'yildiz' ? '#e0a800' : '#9b2bff', a: 1 }); $('skor').textContent = o.skor; }
+        continue;
+      }
+      if (n.y > H + 50) { o.nesneler.splice(i, 1); if (n.tur !== 'biber') o.seri = 0; continue; }
+      x.save(); x.translate(nx, n.y); x.rotate(Math.sin(t / 300 + n.d) * 0.25); x.fillText(n.em, 0, 0); x.restore();
+    }
+    x.font = '900 26px system-ui,sans-serif';
+    for (var j = o.efekt.length - 1; j >= 0; j--) { var e = o.efekt[j]; e.y -= 60 * dt; e.a -= dt * 1.4; if (e.a <= 0) { o.efekt.splice(j, 1); continue; } x.globalAlpha = e.a; x.fillStyle = e.r; x.fillText(e.t, e.x, e.y); x.globalAlpha = 1; }
+    $('sure').textContent = Math.ceil(kalan);
+    if (kalan <= 0 || o.can <= 0) return bitir(o, gecen);
+    requestAnimationFrame(dongu);
+  }
+  function bitir(o, gecen) {
+    o.bitti = true;
+    $('sonucSkor').textContent = o.skor;
+    $('sonucEmoji').textContent = o.skor >= 50 ? '🏆' : o.skor >= 30 ? '🎉' : o.skor >= 15 ? '😄' : '🙂';
+    $('sonucYazi').textContent = o.can <= 0 ? 'Acı biber seni yakaladı! 🌶️' : 'Süre bitti — harika oynadın!';
+    var xpE = $('xp'); xpE.classList.add('gizli'); $('sonucNot').textContent = '';
+    $('sonuc').classList.remove('gizli');
+    var gonder = function () {
+      if (!oturum) { $('sonucNot').textContent = 'XP için giriş yapmış olman gerekir.'; return; }
+      api('/api/skill-games/finish', { session_id: oturum, score: o.skor, fruits: o.meyve, best_combo: Math.min(50, o.enSeri) })
+        .then(function (d) {
+          if (d.xp > 0) { xpE.textContent = '+' + d.xp + ' XP'; xpE.classList.remove('gizli'); }
+          else if (d.status === 'finished') $('sonucNot').textContent = d.kademe >= d.kademe_max ? 'Bugünkü XP\'nin hepsini aldın, yarın yine gel!' : 'Bir sonraki XP için daha çok meyve topla (15 · 30 · 50 · 75).';
+          if (d.week_rank) $('sonucNot').textContent += (($('sonucNot').textContent ? ' · ' : '') + 'Haftalık sıran: ' + d.week_rank + '.');
+        }).catch(function () {});
+    };
+    // Oturum başlatma isteği henüz dönmediyse kısa bekle
+    if (oturum) gonder(); else setTimeout(gonder, 1500);
+  }
+
+  // ---- Düğmeler ----
+  $('kameraBtn').onclick = async function () {
+    var b = this; b.disabled = true; $('dokunBtn').disabled = true; durum('Kamera açılıyor…');
+    try {
+      await kameraAc(); kamera = true; $('ayna').style.display = 'block'; durum('');
+      baslat();
+    } catch (e) {
+      kameraKapat(); kamera = false; dedektor = null;
+      durum((e && e.name === 'NotAllowedError') ? 'Kamera izni verilmedi. Dokunarak oynayabilirsin 👇' : 'Kamera modu bu cihazda açılamadı. Dokunarak oynayabilirsin 👇');
+      b.disabled = false; $('dokunBtn').disabled = false;
+    }
+  };
+  $('dokunBtn').onclick = function () { kamera = false; baslat(); };
+  $('tekrarBtn').onclick = function () { baslat(); };
+  var gizlendi = 0; // arka plana alınınca süre durur
+  document.addEventListener('visibilitychange', function () { if (!oyun || oyun.bitti) return; if (document.hidden) gizlendi = performance.now(); else if (gizlendi) { var f = performance.now() - gizlendi; oyun.basla += f; oyun.son += f; gizlendi = 0; } });
+  addEventListener('pagehide', kameraKapat);
+})();
+</script>
+</body>
+</html>
