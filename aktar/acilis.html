@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ringo Açılış Gecesi · Kurucu Üye ol</title>
+<meta name="description" content="Ringo açılıyor! Canlı odalar, PK düelloları, DJ sahnesi ve 28 oyun. Listeye katıl, numaralı Kurucu Üye rozetini kap.">
+<meta property="og:title" content="Ringo Açılış Gecesi">
+<meta property="og:description" content="Listeye katıl, numaralı Kurucu Üye rozetini kap. Açılış gecesi hep birlikte!">
+<meta property="og:image" content="https://ringolounge.com/assets/ringo-logo.webp?v=1">
+<meta name="theme-color" content="#ffffff">
+<!-- Açılış stratejisi (2026-12-02): bütün reklam/paylaşımlar bu tek sayfaya gelir. Bekleme listesi → numaralı Kurucu Üye,
+     kişisel davet bağlantısı (?d=), kanal ölçümü (?k=, ringo-kampanya.js). Açılış zamanı ringo_acilis tablosundan; boşsa "Çok yakında". -->
+<style>
+  :root{--pembe:#ff2bd6;--mor:#9b2bff;--mavi:#2d6bff;--cyan:#00d4ff;--yazi:#1d1230;--soluk:#6b5b84}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--yazi);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:radial-gradient(120% 60% at 50% 0%,#fff 0%,#fbf3ff 45%,#eef4ff 100%)}
+  main{max-width:480px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 18px 40px}
+  .logo{display:block;width:110px;margin:6px auto 4px}
+  .rozet{display:inline-block;padding:6px 12px;border-radius:999px;background:#fff;box-shadow:0 8px 20px -14px rgba(155,43,255,.8);font:800 12px system-ui;color:var(--mor);letter-spacing:.3px}
+  h1{margin:12px 0 6px;font-size:32px;line-height:1.1;font-weight:950;text-align:center;background:linear-gradient(100deg,var(--pembe),var(--mor) 50%,var(--mavi));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .alt{margin:0 0 16px;text-align:center;color:var(--soluk);font-size:15px;line-height:1.5}
+  .ust{text-align:center}
+  .sayac{display:flex;justify-content:center;gap:8px;margin:6px 0 10px}
+  .sayac div{min-width:64px;padding:10px 6px;border-radius:18px;background:#fff;text-align:center;box-shadow:0 12px 26px -18px rgba(155,43,255,.9);border:1px solid #f0e8fb}
+  .sayac b{display:block;font-size:26px;font-weight:950;background:linear-gradient(180deg,var(--mor),var(--mavi));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sayac small{font-size:11px;color:var(--soluk);font-weight:700}
+  .yakinda{text-align:center;font-weight:900;color:var(--mor);margin:4px 0 10px}
+  .bekleyen{text-align:center;font-size:13px;color:var(--soluk);margin-bottom:16px}
+  .bekleyen b{color:var(--pembe)}
+  .kart{background:#fff;border-radius:26px;padding:20px 18px;box-shadow:0 24px 60px -32px rgba(155,43,255,.8);border:1px solid #efe7fb}
+  .kart h2{margin:0 0 4px;font-size:19px;font-weight:900}
+  .kart p{margin:0 0 12px;color:var(--soluk);font-size:13.5px;line-height:1.45}
+  input[type=text],input[type=email]{width:100%;height:50px;margin-bottom:10px;padding:0 14px;border-radius:16px;border:1.5px solid #e6ddf6;background:#fbf9ff;font:600 15px system-ui;color:var(--yazi);outline:none}
+  input:focus{border-color:var(--mor)}
+  label.onay{display:flex;gap:10px;align-items:flex-start;margin:6px 0;font-size:12.5px;line-height:1.45;color:#3d3456}
+  label.onay input{width:20px;height:20px;flex:0 0 auto;margin:0;accent-color:var(--mor)}
+  label.onay a{color:var(--mor);font-weight:800}
+  .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;margin-top:12px;border:0;border-radius:999px;color:#fff;font:900 16px system-ui;cursor:pointer;
+    background:linear-gradient(100deg,var(--pembe),var(--mor) 55%,var(--mavi));box-shadow:0 14px 28px -16px rgba(155,43,255,.95);text-decoration:none}
+  .btn[disabled]{opacity:.55}
+  .btn.wa{background:linear-gradient(100deg,#25d366,#12b886)}
+  .btn.ikinci{background:#f4eefe;color:var(--mor);box-shadow:none}
+  .durum{min-height:18px;margin-top:10px;font-size:13px;font-weight:700;color:#e0245e;text-align:center}
+  .numara{text-align:center;margin:2px 0 8px}
+  .numara small{display:block;font-weight:800;color:var(--soluk);font-size:12px;letter-spacing:.5px}
+  .numara b{display:block;font-size:52px;font-weight:950;line-height:1.05;background:linear-gradient(100deg,var(--pembe),var(--mor) 50%,var(--mavi));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .bag{display:flex;gap:6px;margin:10px 0 0}
+  .bag input{flex:1;min-width:0;height:46px;margin:0;font-size:13px}
+  .bag button{flex:0 0 auto;height:46px;padding:0 14px;border-radius:14px;border:0;background:#f4eefe;color:var(--mor);font:800 13px system-ui}
+  .ilerle{margin:14px 0 4px;height:12px;border-radius:999px;background:#f1eafc;overflow:hidden}
+  .ilerle i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--pembe),var(--mor),var(--mavi));transition:width .6s}
+  .ilerle-y{font-size:12.5px;color:var(--soluk);text-align:center}
+  .neler{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:18px 0 0}
+  .neler div{padding:12px;border-radius:18px;background:#fff;border:1px solid #f0e8fb;font-size:13px;font-weight:800;box-shadow:0 10px 22px -18px rgba(155,43,255,.8)}
+  .neler span{display:block;font-size:22px;margin-bottom:4px}
+  .kucuk{margin-top:16px;text-align:center;font-size:11.5px;color:var(--soluk);line-height:1.5}
+  .kucuk a{color:var(--mor)}
+  .gizli{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <div class="ust">
+    <img class="logo" src="/assets/ringo-logo.webp?v=1" alt="Ringo">
+    <span class="rozet">🎉 AÇILIŞ GECESİ</span>
+  </div>
+  <h1>Ringo açılıyor!</h1>
+  <p class="alt">Canlı odalar, PK düelloları, DJ sahnesi, kulüpler ve 28 oyun. Açılış gecesi <b>hep birlikte</b> giriyoruz.</p>
+
+  <div id="sayac" class="sayac gizli">
+    <div><b id="sg">0</b><small>GÜN</small></div><div><b id="ss">0</b><small>SAAT</small></div>
+    <div><b id="sd">0</b><small>DAKİKA</small></div><div><b id="sn">0</b><small>SANİYE</small></div>
+  </div>
+  <div id="yakinda" class="yakinda">✨ Çok yakında ✨</div>
+  <div class="bekleyen" id="bekleyen"></div>
+
+  <!-- 1) Katılma formu -->
+  <section class="kart" id="formKart">
+    <h2>Kurucu Üye ol</h2>
+    <p>Listeye katılan herkese <b>numaralı Kurucu Üye</b> rozeti. Bu rozet açılıştan sonra bir daha verilmeyecek.</p>
+    <form id="form" novalidate>
+      <input type="text" id="ad" maxlength="30" placeholder="Adın" autocomplete="given-name">
+      <input type="email" id="email" maxlength="254" placeholder="E-posta adresin" autocomplete="email" inputmode="email">
+      <label class="onay"><input type="checkbox" id="kvkk"><span>E-posta adresimin açılış bildirimi ve Kurucu Üye rozetimin hesabıma tanımlanması için işlenmesine dair <a href="/yasal/gizlilik.html" target="_blank" rel="noopener">aydınlatma metnini</a> okudum.</span></label>
+      <label class="onay"><input type="checkbox" id="pazarlama"><span>Ringo’daki kampanya, etkinlik ve yeniliklerden e-posta ve SMS ile haberdar olmak istiyorum. <small>(İsteğe bağlı)</small></span></label>
+      <button class="btn" id="katil" type="submit">🚀 Listeye katıl</button>
+      <div class="durum" id="durum"></div>
+    </form>
+  </section>
+
+  <!-- 2) Katıldıktan sonra: numara + davet -->
+  <section class="kart gizli" id="benKart">
+    <div class="numara"><small>KURUCU ÜYE</small><b id="numara">#0</b></div>
+    <p style="text-align:center" id="selam"></p>
+    <p style="text-align:center;margin-bottom:4px"><b>Arkadaşlarını getir, açılış gecesi kalabalık olsun!</b> <span id="esikYazi"></span></p>
+    <div class="ilerle"><i id="ilerle"></i></div>
+    <div class="ilerle-y" id="ilerleY"></div>
+    <a class="btn wa" id="wa" target="_blank" rel="noopener">💬 WhatsApp’tan davet et</a>
+    <button class="btn ikinci" id="paylas" type="button">📤 Başka yerde paylaş</button>
+    <div class="bag"><input type="text" id="bag" readonly><button type="button" id="kopyala">Kopyala</button></div>
+    <p class="kucuk">Açılış gecesi aynı e-postayla Ringo’ya üye olduğunda rozetin hesabına kendiliğinden gelir.</p>
+  </section>
+
+  <div class="neler">
+    <div><span>🎙️</span>Canlı sesli odalar</div><div><span>⚔️</span>PK düelloları</div>
+    <div><span>🎧</span>DJ sahnesi</div><div><span>🎮</span>28 oyun</div>
+    <div><span>🏛️</span>Kulüpler</div><div><span>🎁</span>Hediyeler & etkinlikler</div>
+  </div>
+  <p class="kucuk">Ringo 18 yaş ve üzeri içindir. Listeden çıkmak ya da kaydını sildirmek için: <a href="mailto:iletisim@ringolounge.com">iletisim@ringolounge.com</a></p>
+</main>
+<script src="/assets/ringo-kampanya.js?v=1" defer></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var q = new URLSearchParams(location.search);
+  var davet = (q.get('d') || '').toLowerCase(); if (!/^[a-z0-9]{5,10}$/.test(davet)) davet = '';
+  try { if (davet) localStorage.setItem('ringo_davet', davet); else davet = localStorage.getItem('ringo_davet') || ''; } catch (_) {}
+  function api(url, body) {
+    return fetch(url, { method: body ? 'POST' : 'GET', credentials: 'same-origin', cache: 'no-store', headers: body ? { 'Content-Type': 'application/json', Accept: 'application/json' } : { Accept: 'application/json' }, body: body ? JSON.stringify(body) : undefined })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok) throw new Error(d.error || 'Bir sorun oldu, tekrar dene.'); return d; }); });
+  }
+  var iki = function (n) { return (n < 10 ? '0' : '') + n; };
+  // Geri sayım + bekleyen sayısı
+  api('/api/bekleme?ozet=1').then(function (d) {
+    if (d.toplam > 0) $('bekleyen').innerHTML = '<b>' + d.toplam.toLocaleString('tr-TR') + '</b> kişi açılış gecesini bekliyor';
+    var hedef = d.acilis ? new Date(d.acilis).getTime() : 0;
+    if (!hedef) return;
+    $('yakinda').classList.add('gizli'); $('sayac').classList.remove('gizli');
+    (function tik() {
+      var k = Math.max(0, hedef - Date.now()), s = Math.floor(k / 1000);
+      $('sg').textContent = Math.floor(s / 86400); $('ss').textContent = iki(Math.floor(s % 86400 / 3600)); $('sd').textContent = iki(Math.floor(s % 3600 / 60)); $('sn').textContent = iki(s % 60);
+      if (k <= 0) { $('yakinda').textContent = '🎉 Ringo açıldı! Hemen gir →'; $('yakinda').classList.remove('gizli'); $('yakinda').onclick = function () { location.href = '/'; }; $('yakinda').style.cursor = 'pointer'; return; }
+      setTimeout(tik, 1000);
+    })();
+  }).catch(function () {});
+
+  function goster(k) {
+    try { localStorage.setItem('ringo_bekleme_kod', k.kod); } catch (_) {}
+    $('formKart').classList.add('gizli'); $('benKart').classList.remove('gizli');
+    $('numara').textContent = '#' + k.numara;
+    $('selam').textContent = 'Hoş geldin ' + k.ad + '! Numaran ayrıldı. 🎉';
+    var bag = location.origin + '/acilis.html?d=' + k.kod, n = k.davet_sayisi || 0, esik = k.esik || 3;
+    $('bag').value = bag;
+    $('ilerle').style.width = Math.min(100, n / esik * 100) + '%';
+    $('esikYazi').textContent = n >= esik ? '' : esik + ' arkadaş getiren "Kurucu Elçi" rozeti kazanır.';
+    $('ilerleY').textContent = n >= esik ? '🏅 Kurucu Elçi oldun! (' + n + ' davet)' : n + ' / ' + esik + ' davet';
+    var metin = 'Ringo açılıyor! 🎉 Canlı odalar, PK, DJ sahnesi ve 28 oyun. Benimle Kurucu Üye ol, numaralı rozetini kap: ' + bag;
+    $('wa').href = 'https://wa.me/?text=' + encodeURIComponent(metin);
+    $('paylas').onclick = function () { if (navigator.share) navigator.share({ title: 'Ringo Açılış Gecesi', text: metin, url: bag }).catch(function () {}); else $('kopyala').click(); };
+    $('kopyala').onclick = function () { var b = this; (navigator.clipboard ? navigator.clipboard.writeText(bag) : Promise.reject()).then(function () { b.textContent = '✓'; setTimeout(function () { b.textContent = 'Kopyala'; }, 1500); }, function () { $('bag').select(); document.execCommand && document.execCommand('copy'); }); };
+  }
+  // Daha önce katıldıysa kartını göster
+  var eski = ''; try { eski = localStorage.getItem('ringo_bekleme_kod') || ''; } catch (_) {}
+  if (/^[a-z0-9]{5,10}$/.test(eski)) api('/api/bekleme?kod=' + eski).then(goster).catch(function () {});
+
+  $('form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var d = $('durum'), b = $('katil');
+    if (!$('kvkk').checked) { d.textContent = 'Devam etmek için aydınlatma metnini onayla.'; return; }
+    var kampanya = ''; try { var kk = JSON.parse(localStorage.getItem('ringo_kampanya') || 'null'); if (kk) kampanya = kk.kod; } catch (_) {}
+    b.disabled = true; d.textContent = '';
+    api('/api/bekleme', { ad: $('ad').value, email: $('email').value, kvkk: true, pazarlama: $('pazarlama').checked, davet: davet || undefined, kampanya: kampanya || undefined })
+      .then(function (k) { goster(k); window.scrollTo({ top: 0, behavior: 'smooth' }); })
+      .catch(function (er) { d.textContent = er.message; b.disabled = false; });
+  });
+})();
+</script>
+</body>
+</html>
