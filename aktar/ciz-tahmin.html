@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Ringo Çiz Tahmin Et</title>
+<!-- RINGO ÇİZ TAHMİN ET — 2–8 kişilik parti oyunu. Bahis yok. Kurallar sunucuda (lib/party/ciz.js). -->
+<link rel="stylesheet" href="/assets/ringo-party.css?v=2">
+<style>
+.cz{position:absolute;inset:0;display:flex;flex-direction:column;background:#fff;color:#1d1230;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+.cz-top{flex:0 0 auto;padding:8px 10px 6px;border-bottom:1.5px solid #f1eafb}
+.cz-row{display:flex;align-items:center;gap:8px}
+.cz-tur{font:800 11px/1 inherit;letter-spacing:.08em;color:#9b2bff;white-space:nowrap}
+.cz-kelime{flex:1;text-align:center;font:900 22px/1.1 ui-monospace,Menlo,monospace;letter-spacing:.32em;color:#1d1230;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cz-kelime.acik{letter-spacing:.04em;font-family:inherit;background:linear-gradient(90deg,#ff2bd6,#9b2bff,#2d6bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cz-kelime small{display:block;font:700 10px/1.4 -apple-system,sans-serif;letter-spacing:.06em;color:#6b5b84;-webkit-text-fill-color:#6b5b84}
+.cz-oy{display:flex;gap:6px;overflow-x:auto;padding-top:7px;scrollbar-width:none}
+.cz-oy::-webkit-scrollbar{display:none}
+.cz-p{flex:0 0 auto;display:flex;align-items:center;gap:5px;padding:4px 9px 4px 4px;border-radius:999px;background:#f7f3fd;font-size:12px;font-weight:700;max-width:140px}
+.cz-p i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11px;color:#fff;background:linear-gradient(135deg,#ff2bd6,#9b2bff)}
+.cz-p span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cz-p b{color:#9b2bff}
+.cz-p.cizen{background:linear-gradient(#fff,#fff) padding-box,linear-gradient(90deg,#ff2bd6,#ffe100,#00e5ff,#9b2bff) border-box;border:2px solid transparent}
+.cz-p.bildi{background:#e9fbe9}
+.cz-p.bildi i{background:linear-gradient(135deg,#4dff3a,#00c853)}
+.cz-p.off{opacity:.5}
+.cz-sahne{flex:0 0 auto;display:flex;justify-content:center;padding:8px 8px 4px}
+.cz-kutu{position:relative;width:var(--sz);height:var(--sz);border-radius:16px;background:#fff;box-shadow:0 0 0 2px #efe6fb,0 6px 20px rgba(155,43,255,.12);overflow:hidden;touch-action:none}
+.cz-kutu canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cz-ust{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;text-align:center;background:rgba(255,255,255,.94)}
+.cz-ust.on{display:flex}
+.cz-ust h3{margin:0;font-size:17px;font-weight:900}
+.cz-ust p{margin:0;color:#6b5b84;font-size:13px}
+.cz-ust .rp-btn{margin:0;width:100%;max-width:240px;min-height:48px;font-size:16px;font-weight:900;color:#1d1230;border:2px solid transparent;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(90deg,#ff2bd6,#ff8a00,#ffe100,#4dff3a,#00e5ff,#2d6bff,#9b2bff) border-box;box-shadow:0 4px 12px rgba(155,43,255,.14)}
+.cz-cevap{font:900 28px/1.1 inherit;background:linear-gradient(90deg,#ff2bd6,#9b2bff,#2d6bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cz-arac{flex:0 0 auto;display:none;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;padding:4px 8px}
+.cz-arac.on{display:flex}
+.cz-renk{width:28px;height:28px;border-radius:50%;border:0;box-shadow:inset 0 0 0 2px rgba(29,18,48,.08)}
+.cz-renk.sec{box-shadow:0 0 0 3px #fff,0 0 0 5px #9b2bff}
+.cz-renk.silgi{background:#fff;font-size:14px}
+.cz-kal{width:32px;height:32px;border-radius:10px;border:0;background:#f7f3fd;display:grid;place-items:center}
+.cz-kal i{display:block;border-radius:50%;background:#1d1230}
+.cz-kal.sec{background:#efe2ff;box-shadow:inset 0 0 0 2px #9b2bff}
+.cz-dg{height:32px;padding:0 10px;border-radius:10px;border:0;background:#f7f3fd;color:#1d1230;font-weight:800;font-size:12px}
+.cz-akis{flex:1;min-height:0;overflow-y:auto;padding:4px 12px;font-size:13px;line-height:1.35}
+.cz-m{padding:3px 0}
+.cz-m b{color:#9b2bff}
+.cz-m.ok{color:#00a63e;font-weight:800}
+.cz-m.yk{color:#ff8a00;font-weight:800}
+.cz-m.sis{color:#6b5b84;font-style:italic}
+.cz-gir{flex:0 0 auto;display:flex;gap:6px;padding:6px 10px calc(8px + env(safe-area-inset-bottom));border-top:1.5px solid #f1eafb;background:#fff}
+.cz-gir input{flex:1;min-width:0;height:44px;border-radius:14px;border:2px solid #efe6fb;padding:0 12px;font-size:16px;color:#1d1230;background:#fff;outline:none}
+.cz-gir input:focus{border-color:#c79bff}
+.cz-gir button{height:44px;padding:0 16px;border:0;border-radius:14px;color:#fff;font-weight:900;background:linear-gradient(135deg,#ff2bd6,#9b2bff 55%,#2d6bff)}
+.cz-gir.kapali input,.cz-gir.kapali button{opacity:.5;pointer-events:none}
+</style>
+</head>
+<body>
+<script src="/__hatchable/events.js"></script>
+<script src="/assets/ringo-rt-masa.js?v=2"></script>
+<script src="/assets/ringo-party.js?v=6"></script>
+<script>
+(function(){
+const RENK=['#1d1230','#ff3d6e','#ff8a00','#ffd400','#22c55e','#00c2e0','#2d6bff','#9b2bff','#ff2bd6','#ffffff'];
+const KAL=[5,10,20,44]; // 0–1000 ölçeğinde kalınlık
+const esc=s=>RingoParty.esc(s);
+let built=false,ctxRef=null,cv=null,c2=null,boy=0;
+let renk=0,kal=1,ciziyor=false,grup=0,tampon=[],sonNokta=null,kuyruk=Promise.resolve(),flushT=null;
+let yerel=[];          // ekranda çizili çizgiler (sunucudan gelen + çizenin kendi çizdikleri)
+let goru={ciz:-1,temiz:-1,n:0}; // izleyicinin son çizdiği sunucu durumu
+let feedSon=0;
+
+function build(ctx){
+ ctxRef=ctx;
+ const g=document.getElementById('rpGame');
+ g.innerHTML=`<div class="cz">
+  <div class="cz-top"><div class="cz-row"><span class="cz-tur" id="tur"></span><div class="cz-kelime" id="kel"></div><span class="cz-tur" style="visibility:hidden" aria-hidden="true" id="tur2"></span></div><div class="cz-oy" id="oy"></div></div>
+  <div class="cz-sahne"><div class="cz-kutu" id="kutu"><canvas id="cv"></canvas><div class="cz-ust" id="ust"></div></div></div>
+  <div class="cz-arac" id="arac">${RENK.map((r,i)=>`<button class="cz-renk${i===9?' silgi':''}" data-r="${i}" style="background:${r}" aria-label="${i===9?'Silgi':'Renk'}">${i===9?'🧽':''}</button>`).join('')}
+   ${KAL.map((k,i)=>`<button class="cz-kal" data-k="${i}" aria-label="Kalınlık"><i style="width:${[4,7,12,18][i]}px;height:${[4,7,12,18][i]}px"></i></button>`).join('')}
+   <button class="cz-dg" id="geri">↶ Geri</button><button class="cz-dg" id="tmz">🗑 Temizle</button><button class="cz-dg" id="pas">Pas</button></div>
+  <div class="cz-akis" id="akis"></div>
+  <form class="cz-gir" id="gir"><input id="tin" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Tahminini yaz…"><button>Tahmin</button></form></div>`;
+ cv=document.getElementById('cv');c2=cv.getContext('2d');
+ boyutla();
+ const ar=document.getElementById('arac');
+ ar.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{renk=Number(b.dataset.r);araclar();});
+ ar.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{kal=Number(b.dataset.k);araclar();});
+ document.getElementById('geri').onclick=()=>{bosalt();kuyruk=kuyruk.then(()=>ctx.act('geri'));};
+ document.getElementById('tmz').onclick=()=>{bosalt();kuyruk=kuyruk.then(()=>ctx.act('temizle'));};
+ document.getElementById('pas').onclick=()=>{const m=ctx.modal('<h2>Sıranı geç?</h2><p class="sub">Bu kelimeyi çizmeyi bırakırsın, sıradaki oyuncuya geçilir.</p><button class="rp-btn red" id="p1">PAS GEÇ</button><button class="rp-btn ghost" id="p2">ÇİZMEYE DEVAM</button>',{center:true});m.querySelector('#p1').onclick=()=>{m.remove();ctx.act('pas');};m.querySelector('#p2').onclick=()=>m.remove();};
+ document.getElementById('gir').onsubmit=async e=>{e.preventDefault();const i=document.getElementById('tin'),t=i.value.trim();if(!t)return;i.value='';await ctx.act('tahmin',{text:t});};
+ cv.addEventListener('pointerdown',bas);cv.addEventListener('pointermove',surukle);
+ ['pointerup','pointercancel','pointerleave'].forEach(e=>cv.addEventListener(e,birak));
+ araclar();built=true;
+}
+function araclar(){
+ document.querySelectorAll('.cz-renk').forEach(b=>b.classList.toggle('sec',Number(b.dataset.r)===renk));
+ document.querySelectorAll('.cz-kal').forEach(b=>b.classList.toggle('sec',Number(b.dataset.k)===kal));
+ document.querySelectorAll('.cz-kal i').forEach(i=>i.style.background=renk===9?'#c9bfd8':RENK[renk]);
+}
+function boyutla(){
+ const sahne=document.querySelector('.cz-sahne');if(!sahne)return;
+ const H=window.innerHeight,W=sahne.clientWidth||window.innerWidth;
+ const sz=Math.max(200,Math.floor(Math.min(W-16,H*0.48,560)));
+ document.getElementById('kutu').style.setProperty('--sz',sz+'px');
+ const dpr=Math.min(2,window.devicePixelRatio||1);
+ boy=sz;cv.width=sz*dpr;cv.height=sz*dpr;c2.setTransform(dpr,0,0,dpr,0,0);
+ tumunuCiz();
+}
+window.addEventListener('resize',()=>{if(built)boyutla();});
+
+function cizgiCiz(st){
+ const p=st.p,k=boy/1000;if(!p||p.length<2)return;
+ c2.strokeStyle=RENK[st.c]||RENK[0];c2.fillStyle=c2.strokeStyle;c2.lineWidth=Math.max(1,KAL[st.w]*k);c2.lineCap='round';c2.lineJoin='round';
+ if(p.length===2||(p.length===4&&p[0]===p[2]&&p[1]===p[3])){c2.beginPath();c2.arc(p[0]*k,p[1]*k,c2.lineWidth/2,0,Math.PI*2);c2.fill();return;}
+ c2.beginPath();c2.moveTo(p[0]*k,p[1]*k);for(let i=2;i<p.length;i+=2)c2.lineTo(p[i]*k,p[i+1]*k);c2.stroke();
+}
+function tumunuCiz(){if(!c2)return;c2.clearRect(0,0,boy,boy);for(const s of yerel)cizgiCiz(s);}
+
+/* ---- çizen: dokunma ---- */
+function benCizer(){const v=ctxRef&&ctxRef.view;return !!(v&&v.state.phase==='ciz'&&v.state.ben_cizen);}
+function nokta(e){const r=cv.getBoundingClientRect();return [Math.max(0,Math.min(1000,Math.round((e.clientX-r.left)/r.width*1000))),Math.max(0,Math.min(1000,Math.round((e.clientY-r.top)/r.height*1000)))];}
+function bas(e){
+ if(!benCizer())return;e.preventDefault();try{cv.setPointerCapture(e.pointerId);}catch(_){}
+ ciziyor=true;grup=(Date.now()%900000000)+1;const q=nokta(e);tampon=[q[0],q[1]];sonNokta=q;
+ const st={g:grup,c:renk,w:kal,p:[q[0],q[1],q[0],q[1]]};yerel.push(st);cizgiCiz(st);
+ clearTimeout(flushT);flushT=setTimeout(akit,250);
+}
+function surukle(e){
+ if(!ciziyor)return;e.preventDefault();const q=nokta(e);
+ if(sonNokta&&Math.abs(q[0]-sonNokta[0])+Math.abs(q[1]-sonNokta[1])<4)return;
+ const k=boy/1000;c2.strokeStyle=RENK[renk];c2.lineWidth=Math.max(1,KAL[kal]*k);c2.lineCap='round';c2.lineJoin='round';
+ c2.beginPath();c2.moveTo(sonNokta[0]*k,sonNokta[1]*k);c2.lineTo(q[0]*k,q[1]*k);c2.stroke();
+ yerel[yerel.length-1].p.push(q[0],q[1]);
+ tampon.push(q[0],q[1]);sonNokta=q;
+ if(tampon.length>=300)akit();
+}
+function birak(){if(!ciziyor)return;ciziyor=false;akit();}
+function akit(){
+ clearTimeout(flushT);if(!tampon.length)return;
+ let p=tampon;if(p.length===2)p=[p[0],p[1],p[0],p[1]];
+ const parca={p,c:renk,w:kal,g:grup};
+ tampon=ciziyor&&sonNokta?[sonNokta[0],sonNokta[1]]:[];
+ if(ciziyor)flushT=setTimeout(akit,250);
+ kuyruk=kuyruk.then(()=>ctxRef.act('cizgi',parca));
+}
+function bosalt(){if(ciziyor){ciziyor=false;}akit();}
+
+/* ---- görünüm ---- */
+function render(d,ctx){
+ if(!built)build(ctx);
+ const st=d.state,P=d.players,me=d.me;
+ document.getElementById('tur').textContent='TUR '+st.round+'/'+st.rounds;
+ document.getElementById('tur2').textContent='TUR '+st.round+'/'+st.rounds;
+ // Oyuncular
+ const bilen=new Set(st.bilen.map(b=>b.k));
+ document.getElementById('oy').innerHTML=P.map((p,i)=>`<div class="cz-p${i===st.drawer&&st.phase!=='finished'?' cizen':''}${bilen.has(i)?' bildi':''}${p.online?'':' off'}"><i>${i===st.drawer&&st.phase!=='finished'?'✏️':bilen.has(i)?'✓':p.bot?'🤖':esc(String(p.name||'?').replace(/^Bot\s+/,'').slice(0,1).toLocaleUpperCase('tr-TR'))}</i><span>${esc(p.name)}${i===me?' (sen)':''}</span><b>${st.scores[i]}</b></div>`).join('');
+ // Kelime satırı
+ const kel=document.getElementById('kel'),cizenAd=esc(P[st.drawer]?.name||'');
+ if(st.phase==='ciz'&&st.kelime){kel.className='cz-kelime acik';kel.innerHTML=esc(st.kelime)+'<small>'+(st.ben_cizen?'BUNU ÇİZ':'BİLDİN! 🎉')+'</small>';}
+ else if(st.phase==='ciz'){kel.className='cz-kelime';kel.innerHTML=esc(st.maske.replace(/ /g,'  '))+'<small>'+[...st.maske].filter(c=>c!==' ').length+' HARF · '+cizenAd+' çiziyor</small>';}
+ else if(st.phase==='sec'){kel.className='cz-kelime';kel.innerHTML='<small style="font-size:12px">'+(st.ben_cizen?'Kelimeni seç':cizenAd+' kelime seçiyor…')+'</small>';}
+ else{kel.className='cz-kelime';kel.innerHTML='';}
+ // Araçlar ve tahmin kutusu
+ document.getElementById('arac').classList.toggle('on',st.phase==='ciz'&&st.ben_cizen);
+ const gir=document.getElementById('gir'),tin=document.getElementById('tin');
+ const yazabilir=st.phase==='ciz'&&!st.ben_cizen&&!st.bildim&&me>=0;
+ gir.classList.toggle('kapali',!yazabilir);
+ tin.placeholder=st.ben_cizen&&st.phase==='ciz'?'Sen çiziyorsun ✏️':st.bildim?'Bildin! Diğerlerini bekle…':st.phase==='ciz'?'Tahminini yaz…':'Sıradaki çizimi bekle…';
+ // Çizim alanı
+ cizimiGuncelle(st);
+ // Üst katman (kelime seçimi / sonuç)
+ const ust=document.getElementById('ust');
+ if(st.phase==='sec'&&st.ben_cizen){
+  ust.className='cz-ust on';ust.innerHTML='<h3>Ne çizeceksin?</h3><p>Birini seç. 12 saniye içinde seçmezsen rastgele seçilir.</p>'+st.secenek.map((w,i)=>`<button class="rp-btn" data-i="${i}">${esc(w)}</button>`).join('');
+  ust.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{ust.className='cz-ust';ctx.act('kelime_sec',{i:Number(b.dataset.i)});});
+ }else if(st.phase==='sec'){
+  ust.className='cz-ust on';ust.innerHTML='<h3>✏️ '+cizenAd+'</h3><p>'+(P[st.drawer]?.bot?'Bot çizemez; harf ipuçlarıyla tahmin et!':'kelimesini seçiyor…')+'</p>';
+ }else if(st.phase==='ciz'&&P[st.drawer]?.bot&&!st.strokes.length){
+  ust.className='cz-ust on';ust.innerHTML='<h3>🤖 '+cizenAd+'</h3><p>Botlar çizemez. Yukarıda harfler açıldıkça kelimeyi tahmin et!</p>';
+ }else if(st.phase==='goster'&&st.son){
+  const s=st.son;
+  ust.className='cz-ust on';ust.innerHTML=s.neden==='yok'?'<h3>'+esc(P[s.cizen]?.name||'')+' sırasını kaçırdı</h3>':'<p>Kelime</p><div class="cz-cevap">'+esc(s.kelime)+'</div><p>'+(s.bilen.length?s.bilen.length+' kişi bildi'+(s.neden==='hepsi'?' · herkes bildi! 🎉':''):'Kimse bilemedi')+(s.neden==='pas'?' · çizen pas geçti':'')+'</p>';
+ }else ust.className='cz-ust';
+ // Akış
+ akisCiz(st,P,me);
+}
+function cizimiGuncelle(st){
+ const yeniTur=goru.ciz!==st.ciz_no,yenidenCiz=yeniTur||goru.temiz!==st.temiz;
+ if(st.ben_cizen&&st.phase==='ciz'&&!yenidenCiz){goru.n=st.strokes.length;return;} // çizen kendi ekranını yerelden çizer
+ if(yenidenCiz||st.strokes.length<goru.n){
+  if(st.ben_cizen&&st.phase==='ciz'&&(ciziyor||tampon.length))return; // kendi hamlesi sürerken silme
+  yerel=st.strokes.map(s=>({g:s.g,c:s.c,w:s.w,p:s.p.slice()}));tumunuCiz();
+ }else{for(let i=goru.n;i<st.strokes.length;i++){const s=st.strokes[i];yerel.push({g:s.g,c:s.c,w:s.w,p:s.p.slice()});cizgiCiz(s);}}
+ goru={ciz:st.ciz_no,temiz:st.temiz,n:st.strokes.length};
+}
+function akisCiz(st,P,me){
+ const kutu=document.getElementById('akis');
+ const ad=k=>esc(P[k]?.name||'Oyuncu');
+ const yeni=st.feed.filter(e=>e.id>feedSon);
+ for(const e of yeni){
+  const div=document.createElement('div');
+  if(e.t==='bildi'){div.className='cz-m ok';div.innerHTML='✓ '+ad(e.k)+' bildi! +'+e.puan;if(e.k===me&&navigator.vibrate)navigator.vibrate([40,40,90]);}
+  else if(e.t==='yakin'){div.className='cz-m yk';div.innerHTML='🔥 Çok yakın! ('+esc(e.yazi)+')';}
+  else{div.className='cz-m';div.innerHTML='<b>'+ad(e.k)+':</b> '+esc(e.yazi);}
+  kutu.appendChild(div);feedSon=Math.max(feedSon,e.id);
+ }
+ if(yeni.length){while(kutu.children.length>40)kutu.firstChild.remove();kutu.scrollTop=kutu.scrollHeight;}
+ if(!kutu.children.length){kutu.innerHTML='<div class="cz-m sis">Tahminler burada görünür. Doğru bilen yeşil yanar.</div>';}
+}
+
+RingoParty.mount({
+ game:'ciz', title:'Çiz Tahmin Et', icon:'🎨', min:2, max:8, quickBots:4,
+ tagline:'2–8 kişi · çiz, bil, kazan',
+ pitch:'Sıra sana gelince kelimeyi çiz, diğerleri bilmeye çalışsın. Ne kadar erken bilirsen o kadar çok puan!',
+ rules:'<h3>Sıra</h3><ul><li>Herkes sırayla çizer. Çizen 3 kelimeden birini seçer.</li><li>Çizmek için 80 saniye var. Harf ya da yazı yazmak yok!</li><li>Diğerleri alttaki kutuya tahmin yazar. Zaman geçtikçe bazı harfler açılır.</li></ul><h3>Puan</h3><ul><li>Bilen: ne kadar erken bilirse o kadar çok puan (ilk bilene +30).</li><li>Çizen: kelimeyi bilen her kişi için +40.</li><li>4 kişiye kadar 2 tur, daha kalabalıkta 1 tur oynanır. En çok puan kazanır.</li></ul><h3>Not</h3><ul><li>Çizim sırasında masa sohbeti kapalıdır, kelime ele verilmesin.</li><li>Bir harf farkla yazarsan sadece sana "Çok yakın!" görünür.</li></ul>',
+ chatKapali:['✏️ Çizim sürüyor: sohbet kapalı','Tahminleri alttaki kutuya yaz…'],
+ render, reset(){built=false;yerel=[];goru={ciz:-1,temiz:-1,n:0};feedSon=0;tampon=[];ciziyor=false;kuyruk=Promise.resolve();},
+ finishDelay:1800,
+ turnMs:d=>d.state.faz_ms,
+ finishText:d=>{const P=d.players,s=d.state.scores;return '<div class="rp-rules" style="text-align:left;margin:10px 0">'+P.map((p,i)=>({n:p.name,v:s[i]})).sort((a,b)=>b.v-a.v).map((x,j)=>'<div>'+(j+1)+'. <b>'+esc(x.n)+'</b> — '+x.v+' puan</div>').join('')+'</div>';}
+});
+})();
+</script>
+<script src="/assets/ringo-i18n.js"></script>
+</body>
+</html>
