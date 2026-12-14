@@ -1,0 +1,230 @@
+RINGO – KEŞFET BÖLÜMÜ (VİDEO AKIŞI + ÖNE ÇIKARMA + KANKALAR) – CLAUDE TALİMATI
+==============================================================================
+Görseller (bu klasörde, hepsi 390x844, @3x):
+- kesfet-akis.png            → Keşfet ana ekranı: "Senin İçin" tam ekran dikey video akışı
+- kesfet-yorumlar.png        → Videoda yorum ikonuna basınca açılan yorum paneli (alttan açılır sayfa)
+- kesfet-video-yukle.png     → Video çekip/seçtikten sonra gelen "Paylaş" ekranı
+- kesfet-one-cikar.png       → Ücretli öne çıkarma kurulumu ("Öne Çıkar"), jetonla ödenir
+- kesfet-one-cikar-sonuc.png → Yayındaki öne çıkarmanın sonuç ekranı
+- kesfet-kankalar.png        → "Kankalar" sekmesi: Sana Uygun Kankalar eşleşme kartları
+- kesfet-*.html              → birebir HTML/CSS kaynağı (ölçü, gölge ve renkleri buradan al)
+- kesfet.py + common.py      → HTML'leri üreten kaynak (stil değişkenleri burada)
+- img/                       → kullanılan örnek video kareleri, avatarlar, çerçeve
+
+Bu talimat Ana Sayfa v4, Oyunlar ve Profil talimatlarının devamıdır (parlak cilalı siyah zemin, tek font Nunito, beyaz/soluk yüzey yok).
+Her kararın altında "Neden:" satırı var. Bir şeyi değiştirmen gerekirse önce nedenine bak, mantığı bozma.
+
+-----------------------------------------------------------------
+0) GENEL STİL (diğer sayfalarla aynı)
+-----------------------------------------------------------------
+- Zemin: linear-gradient(180deg,#0E0E12 0%,#08080B 45%,#050507 100%) + üstte hafif beyaz radial parlama + 118° ince çapraz parlama (common.py .scr).
+  Neden: Yasin bütün sayfaların parlak cilalı siyah olmasını istedi; uygulama tek parça hissettirmeli.
+- Grafit kart: linear-gradient(180deg,#1C1C21,#141418), inset 0 1px 0 rgba(255,255,255,.09), 0 3px 0 #0A0A0C, 0 8px 18px rgba(0,0,0,.45) (.gph sınıfı).
+  Neden: Üst ışık + koyu alt kenar cilalı ve basılabilir hissi veriyor.
+- Yazı: beyaz, ikincil #A6A6B2, soluk etiket #8C8C98. Sadece Nunito (900 başlık, 800 metin, 700 uzun yazı).
+- Renk anlamları (Keşfet içinde):
+  • Pembe #FF2E93 (alt kenar #D11A74) = ana aksiyon (Öne çıkar, Paylaş, Takip +, Selam ver, Katıl).
+  • Camgöbeği #00C2E0 = Keşfet bölüm rengi: aktif sekme çizgisi, seçili filtre, seçili hedef, adım numaraları, hashtag yazısı (#5FE6F7), grafik.
+  • Sarı-turuncu #FFD21F→#FF8A1F = jeton ve para ile ilgili her şey (jeton parası, bütçe çubuğu, hediye, "Paylaşınca öne çıkar" kartı, kaydet ikonu).
+  • Mavi #2F6BFF = onaylı hesap tiki, "takipçi" hedefi.
+  • Yeşil #3DDC5A = sadece çevrimiçi, "Yayında", artış, "uygun" onayı.
+  • Gökkuşağı gradyanı sadece: "Şu an masada" canlı hapının çerçevesi, %uyum halkası, konuşan halkası.
+  Neden: Her renk tek bir anlam taşıyınca kullanıcı rengi görünce neyi okuduğunu anlıyor; Yasin'in "parlak cilalı renk dışına çıkma" kuralı. Mor büyük alanda yok.
+- Parlak buton tarifi (örnek pembe): background linear-gradient(180deg,#FF5AAE 0%,#FF2E93 55%,#F01F85 100%); box-shadow inset 0 1.5px 0 rgba(255,255,255,.5), 0 3px 0 #D11A74, 0 8px 20px rgba(209,26,116,.38); yükseklik 46px, radius 15px, yazı 15px/900.
+  Camgöbeği: #5FE6F7→#00C2E0→#00ABC9, alt kenar #0089A6, yazı #00303D. Sarı: #FFE97A→#FFD21F→#FF9F1F, alt kenar #C25E00, yazı #3A2200.
+  Neden: Sarı ve camgöbeği üstünde beyaz yazı okunmuyor, o yüzden koyu yazı.
+
+-----------------------------------------------------------------
+1) AKIŞ (FLOW) – EKRANLAR ARASI GEÇİŞ
+-----------------------------------------------------------------
+Alt menü "Keşfet" → [Senin İçin akışı]
+  ├─ yukarı kaydır → sonraki video (her ~6–8 videoda bir öne çıkarılmış video)
+  ├─ yorum ikonu → [Yorumlar paneli] (aşağı çekince kapanır)
+  ├─ avatar → yaratıcının profili | avatar altındaki pembe + → takip et
+  ├─ "Selam" → yaratıcıya hazır selam mesajı gider, Mesajlar'da sohbet açılır
+  ├─ "Şu an 101 Okey masasında · Katıl" → doğrudan o oyun odasına izleyici olarak girer
+  ├─ üst sekme "Kankalar" → [Kankalar eşleşme sekmesi] | "Takip" → sadece takip ettiklerinin videoları
+  ├─ sol üst pembe + → kamera / galeriden seç → [Paylaş ekranı]
+  │      └─ "Paylaşınca öne çıkar" açık + "Paylaş ve öne çıkar" → [Öne Çıkar] (seçilen paket dolu gelir)
+  └─ Kendi videonda "..." menüsü veya Profil > Videolarım > "Öne çıkar" → [Öne Çıkar]
+[Öne Çıkar] → "Öne çıkar · 500 jeton" → "İnceleniyor" → onay → "Yayında" → [Sonuç ekranı]
+  Neden: Her iş kendi ekranında; Yasin "hepsini bir sayfaya sıkıştırma, karmaşa olmasın ama tam donanımlı olsun" dedi. Öne çıkarmaya iki kapı var (paylaşırken ve sonradan), çünkü TikTok ve Instagram'da insanlar çoğu zaman video tutunca öne çıkarmak istiyor.
+
+-----------------------------------------------------------------
+2) EKRAN: KEŞFET AKIŞI (kesfet-akis.png)
+-----------------------------------------------------------------
+- Video tam ekran: üstten 0'dan alt menünün üstüne kadar (390x770), object-fit:cover. Dikey 9:16.
+  Neden: Video ekranın tamamını kaplayınca TikTok/Reels gibi sürükleyici oluyor.
+- Okunabilirlik örtüleri: üstte 170px siyah→şeffaf (0.62 opaklık), altta 360px şeffaf→siyah (0.82), sağda hafif radial gölge.
+  Neden: Açık renkli videolarda beyaz yazılar kaybolmasın; düz siyah bant yerine yumuşak geçiş daha profesyonel.
+- Üst bar (46px): solda pembe parlak "+" (38x38, radius 13) = video oluştur. Ortada sekmeler "Kankalar · Senin İçin · Takip" 16px; aktif beyaz 900 + altında 22x3.5px camgöbeği parlayan çizgi; pasif beyaz %62. "Kankalar" yanında yeni eşleşme varsa 7px pembe nokta. Sağda arama ikonu 24px.
+  Neden (+ neden üstte, alt menüde değil): Alt menü bütün uygulamada sabit 5 öğe (Ana Sayfa, Keşfet, Odalar, Mesajlar, Profil). Ringo önce sohbet uygulaması; alt menünün ortasına "+" koymak onu bir video uygulamasına çevirirdi ve Odalar'ı itip küçültürdü. Video üretmek Keşfet'e ait bir iş, o yüzden "+" Keşfet'in kendi üst barında duruyor.
+  Neden (Kankalar sekmesi): Daha önce anlaştığımız "Sana Uygun Kankalar" Keşfet'te kalmalı; ayrı sekme olunca video akışını bozmadan bir dokunuşla ulaşılıyor.
+- Sağ aksiyon sütunu (sağdan 8px, alttan 92px, 62px genişlik, aralar 15px), yukarıdan aşağı:
+  1. Yaratıcı avatarı 54px + jetonla alınmış çerçevesi (örnekte altın halka + pembe taş) + altında 22px pembe "+" takip rozeti.
+  2. Beğeni (kalp 33px) – beğenilince pembe #FF2E93 + pembe parıltı. Sayı "12,4B".
+  3. Yorum (balon) "842".
+  4. Kaydet (yer imi) – kaydedilince sarı #FFD21F. "1.208".
+  5. Paylaş.
+  6. "Selam": 46px camgöbeği parlak yuvarlak buton, el sallama ikonu.
+  7. Ses diski 44px (dönen plak, içinde ses sahibinin fotoğrafı).
+  Neden: Sağ sütun milyonlarca kişinin alıştığı yer, öğrenme maliyeti sıfır. Çerçeve avatarda görünüyor çünkü çerçeve sistemi Ringo'nun para kazandıran parçası ve herkes görsün ki satın alma isteği doğsun. "Selam" tek renkli dolu buton, çünkü Ringo'yu TikTok'tan ayıran şey bu: video izleyip direkt arkadaş olmak.
+- Sol alt yazı alanı (soldan 14px, sağdan 84px, alttan 92px):
+  • Yaratıcı şu an bir odadaysa: gökkuşağı çerçeveli hap "▮▮▮ Şu an 101 Okey masasında [Katıl]" (yeşil ses çubukları + pembe mini buton). Odada değilse bu hap hiç görünmez.
+    Neden: Video → canlı oda köprüsü. İzleyici videoyu beğendiyse aynı anda o kişinin masasına girip sesli sohbet edebilir; Ringo'nun asıl gücü canlı odalar.
+  • Kullanıcı adı 16.5px/900 + onaylıysa mavi tik + öne çıkarılmışsa "⚡ Öne çıkarıldı" etiketi (20px yükseklik, rgba(255,255,255,.16) zemin, 11px, sarı şimşek).
+    Neden: Ücretli içerik açıkça etiketlenmeli (şeffaflık ve reklam mevzuatı). Etiket küçük ve sakin; videoyu reklam panosuna çevirmiyor ama gizlemiyor da.
+  • Açıklama 14.5px/700, en fazla 2 satır + "devamı"; hashtag'ler #5FE6F7.
+  • Ses satırı: nota ikonu + "Orijinal ses · elifsu" 13px.
+- Video ilerleme çizgisi: alt menünün hemen üstünde 2.5px, beyaz.
+- Alt menü: standart, Keşfet aktif (pembe).
+
+-----------------------------------------------------------------
+3) EKRAN: YORUMLAR PANELİ (kesfet-yorumlar.png)
+-----------------------------------------------------------------
+- Video arkada kalır, üstüne rgba(0,0,0,.55) karartma. Panel y=248'den başlar (ekranın ~%70'i), üst köşe radius 26, grafit gradyan #1A1A1F→#0B0B0D, üstte 40x5 tutamaç. Alt menüyü de örter.
+  Neden: Video arkada görünmeye devam edince kullanıcı akıştan kopmuyor; panel aşağı çekilince anında videoya dönüyor.
+- Başlık "Yorumlar 842" + sağda 34px grafit kapatma butonu.
+- Sıralama hapları: "Öne çıkanlar" (seçili, camgöbeği) · "En yeni" · "Kankalarım".
+  Neden: "Kankalarım" filtresi Ringo'ya özel; arkadaşlarının ne dediğini görmek sosyal bağı güçlendiriyor.
+- Yorum satırı: 38px avatar (çerçevesi/halkası varsa görünür, örnekte ejder çerçeve), kullanıcı adı 13px #A6A6B2, yaratıcının yorumunda pembe "Yaratıcı" etiketi, metin 14.5px, altında "2 sa · Yanıtla". Sağda beğeni kalbi + sayı (beğenildiyse pembe).
+  Yanıtlar kapalı gelir: "—— 12 yanıtı gör".
+- Hediye yorumu: yorumla birlikte jetonla hediye gönderildiyse altında sarı çerçeveli "🎁 Gül gönderdi · 50 (R)" kapsülü.
+  Neden: Hediye zaten Ringo'nun gelir kaynağı; yorumda görünmesi hem gönderene itibar veriyor hem diğerlerini özendiriyor.
+- Alt çubuk: hızlı emoji satırı (😂 🔥 😍 👏 🀄 🥹 ❤️, dokununca direkt yorum olarak gider) + 44px yorum kutusu (kendi avatarın, "Yorum ekle…", @, emoji) + 44px sarı parlak hediye butonu.
+  Neden: Tek dokunuşla tepki vermek yorum sayısını artırıyor; hediye butonu sarı çünkü sarı = jeton.
+
+-----------------------------------------------------------------
+4) EKRAN: PAYLAŞ / VİDEO YÜKLE (kesfet-video-yukle.png)
+-----------------------------------------------------------------
+- Üst bar: geri (grafit 38px) + "Paylaş" başlığı + sağda "Önizle".
+- Açıklama kartı: solda metin alanı (15px, hashtag camgöbeği, sayaç "96 / 300"), sağda 96x150 kapak + altında "Kapak seç".
+- "KAPAK" başlığı + video süresi; altında videodan 6 kare şeridi (64px yükseklik), seçili kare camgöbeği çerçeve + parıltı, diğerleri %55 opak.
+  Neden: Kapak, akışta ve profil ızgarasında videonun vitrini; iyi kapak = daha çok tıklanma. Seçim tek dokunuş.
+- Önerilen hashtag hapları + "@ Kanka etiketle".
+- Ayar kartı (52px satırlar, renkli 32px ikon kutuları): Konum "İstanbul ›", Kimler görebilir "Herkes ›" (Herkes / Takipçiler / Sadece kankalar / Sadece ben), Yorumlara izin ver (camgöbeği anahtar).
+- "Paylaşınca öne çıkar" kartı: sarı-turuncu ince kenar çizgisi + köşede sarı ışıma; sarı şimşek ikonu; açıklama "Videon onaylanınca daha çok kişiye gösterilir."; pembe anahtar. Açıkken 3 hazır paket: "1 gün · 100", "3 gün · 500" (seçili, sarı çerçeve), "Özel · Ayarla ›" (Öne Çıkar ekranını açar).
+  Neden: Öne çıkarmayı paylaşma anında sunmak satın almayı en kolay yerde yakalıyor (TikTok Promote ve Instagram Boost da böyle). Hazır paketler karar yorgunluğunu azaltıyor; detay isteyen "Özel"e gider. Kart sarı çünkü para ile ilgili.
+- Alt sabit: "Taslak" (grafit, 112px) + pembe "Paylaş" (anahtar açıkken yazı "Paylaş ve öne çıkar").
+
+-----------------------------------------------------------------
+5) EKRAN: ÖNE ÇIKAR (kesfet-one-cikar.png)
+-----------------------------------------------------------------
+Yapı kararı: TEK SAYFA, 3 NUMARALI BÖLÜM + SABİT ALT ÖZET (adım adım sihirbaz değil).
+  Neden: 3 kısa soru var (Hedef, Kitle, Bütçe). Sihirbazda her adım için ayrı sayfa geçişi gerekir ve kullanıcı sonuca gelmeden toplam tutarı göremez. Tek sayfada numaralı bölümler hem sıralı hem hızlı; sabit alttaki tahmin ve tutar her değişiklikte anında güncelleniyor, böylece kullanıcı "ne ödüyorum, ne alıyorum" sorusunu hep görüyor. Instagram Boost da Hedef→Kitle→Bütçe&Süre sırasını tek akışta veriyor.
+- Üst bar: geri + "Öne Çıkar" + sağda cüzdan hapı (jeton parası + "2.450").
+- Video kartı (kompakt): 34x46 küçük kapak, açıklama tek satır, yeşil kalkan "Öne çıkarmaya uygun", sağda pembe "Değiştir".
+  Neden: Ön kontrol (telif müzik, uygunsuz içerik, süre) burada sonuçlanıyor; uygun değilse buton pasif olur ve nedeni yazar. Kullanıcı ödeme yapıp sonra reddedilme hayal kırıklığı yaşamaz.
+- 1 HEDEFİN NE? – 2x2 kutu (48px yükseklik, radius 16): Daha çok izlenme (camgöbeği ikon, seçili: koyu camgöbeği zemin + 2px camgöbeği çerçeve + sağ üstte tik), Daha çok takipçi (mavi), Profil ziyareti (pembe), Odama davet (sarı).
+  Neden: Hedef, sistemin videoyu kime ve hangi düğmeyle göstereceğini belirliyor. "Odama davet" Ringo'ya özel: video izleyene "Odaya katıl" düğmesi gösterilir, canlı odalara insan taşır.
+- 2 KİME GÖSTERELİM? – Otomatik / Özel segment düğmesi.
+  • Otomatik: sistem, videoyu beğenme ihtimali yüksek kişileri seçer (önerilen, varsayılan).
+  • Özel açılınca 3 satır: Şehir (çoklu seçim), Yaş · Cinsiyet (18–30 aralık kaydırıcısı, Herkes/Kadın/Erkek), İlgi alanı · Burç (camgöbeği mini etiketler "Okey", "Sohbet", "Aslan +2").
+  Neden: Ringo zaten insanları burç, hobi ve istek ile eşleştiriyor; aynı verilerle hedefleme yapmak hem tutarlı hem ek veri toplamadan çalışıyor. Satırlar tıklanınca alt sayfa (bottom sheet) açılır; ekranda sadece özet durur, kalabalık olmaz.
+  Kural: 18 yaş altı hedeflenemez; kitle çok daralırsa (tahmini < 500 kişi) uyarı göster.
+- 3 BÜTÇE VE SÜRE – kart: büyük "(R) 500 jeton" (28px/900) + sağda gün seçici 1 gün / 3 gün (seçili camgöbeği) / 7 gün. Altında sarı-turuncu parlak kaydırıcı (100–5.000 jeton, beyaz topuz + sarı hale), uçlarda "En az 100" ve "5.000".
+  Neden: Bütçe toplam olarak giriliyor (günlük değil), çünkü sıradan kullanıcı için "500 jeton harcayacağım" "günlük 166 jeton" demekten çok daha anlaşılır. Kaydırıcı sarı çünkü jeton.
+- Sabit alt alan: camgöbeği çerçeveli tahmin kutusu "👁 Tahmini 4.200–6.800 izlenme" + "Harcanmayan jeton iade edilir" + sağda "Kalan (R) 1.950" (ödeme sonrası bakiye). Altında pembe tam genişlik "⚡ Öne çıkar · 500 jeton".
+  Neden: Tahmin aralık olarak veriliyor, tek sayı vaat edilmiyor (dürüstlük, şikayet azaltır). İade bilgisi butonun hemen üstünde, çünkü ödeme kararını en çok rahatlatan cümle bu. Bakiye yetmezse buton "Jeton yükle" olur ve jeton mağazasını açar.
+
+-----------------------------------------------------------------
+6) EKRAN: ÖNE ÇIKARMA SONUCU (kesfet-one-cikar-sonuc.png)
+-----------------------------------------------------------------
+- Üst bar: geri + "Öne çıkarma" + yeşil "● Yayında" hapı. (Diğer durumlar: "İnceleniyor" sarı, "Reddedildi" pembe + neden, "Bitti" gri, "Durduruldu" gri.)
+- Özet kartı: kapak 56x76, hedef "Daha çok izlenme", "İstanbul, Ankara · 18–30 · 2 gün kaldı", sarı harcama çubuğu (%42) + "210 / 500 jeton harcandı".
+  Neden: Kullanıcının ilk sorusu "param ne durumda": harcama ve kalan süre en üstte.
+- SONUÇLAR – 2x2 metrik kartı (her birinin köşesinde kendi renginde hafif ışıma): İzlenme 2.940 (+%18, camgöbeği), Profil ziyareti 186 (mavi), Yeni takipçi 42 (turuncu), Selam 27 (pembe). Sağda "Son güncelleme 14:00".
+  Neden: Sadece 4 sayı; fazlası yeni başlayanı boğar. "Selam" metriği Ringo'nun asıl hedefini (arkadaşlık) ölçüyor. "Son güncelleme" yazıyor çünkü veriler saatlik toplanıyor (canlı değil, aşağıda mimari).
+- İZLENME grafiği: saatlik, son 36 saat, camgöbeği parlayan çizgi + altı camgöbeği→şeffaf dolgu, kesik çizgili ızgara, son noktada beyaz-camgöbeği nokta.
+- KİMLER İZLEDİ? – iki yan yana kart: Şehir (camgöbeği çubuklar: İstanbul %58, Ankara %27, Diğer %15) ve Yaş (pembe çubuklar).
+  Neden: Kitlenin kim olduğunu görmek sonraki öne çıkarmayı daha iyi kurmayı öğretiyor; pasta grafik yerine çubuk, çünkü küçük ekranda daha kolay okunuyor.
+- Alt sabit: "⏸ Durdur" (grafit) + pembe "(R) Bütçe ekle".
+  Neden: Kontrol hissi: kullanıcı istediği an durdurup kalan jetonunu geri alabileceğini biliyor, bu da ilk denemeyi kolaylaştırıyor.
+
+-----------------------------------------------------------------
+7) EKRAN: KANKALAR SEKMESİ (kesfet-kankalar.png)
+-----------------------------------------------------------------
+- Üst bar aynı (Kankalar aktif), zemin video değil parlak siyah.
+- Filtre hapları (yatay kaydırılır): Hepsi (seçili camgöbeği) · Burç uyumu · Aynı hobi · Oyun arkadaşı · Sohbet.
+- Büyük eşleşme kartı (358x470, radius 26): tam boy fotoğraf, altta siyah geçiş; sol üstte "● Çevrimiçi" hapı; sağ üstte 66px gökkuşağı %uyum halkası ("%92 UYUM", halka uyum oranı kadar dolu).
+  Altta: "Zeynep 24" (25px/900), "İstanbul · 3 km", etiketler: sarı çerçeveli "✦ Aslan · burcun uyumlu", "🀄 Okey", "🎧 Müzik"; "İsteği:" (camgöbeği) + kullanıcının yazdığı istek; iki buton: pembe "Selam ver" + sarı "Masaya çağır".
+  Neden: Yasin eşleşmenin burç, hobi ve istek ile olmasını istedi; üçü de kartta görünüyor ve %uyum nedenini açıklıyor. "Masaya çağır" sarı çünkü oyun = sarı; tek dokunuşla oyun davetine dönüşüyor. Kart sağa/sola kaydırılınca sonrakine geçer (beğenme/geçme yok, sadece göz atma: Ringo flört uygulaması değil, kanka uygulaması).
+- "SANA UYGUN DİĞERLERİ · Tümü" + iki küçük kart (42px avatar + renkli halka, ad-yaş, %uyum).
+
+-----------------------------------------------------------------
+8) ÖNE ÇIKARMA İŞ KURALLARI
+-----------------------------------------------------------------
+1. Ödeme SADECE jeton ile. Puan kesinlikle kullanılamaz.
+   Neden: Puan oynayarak kazanılır, satılamaz ve paraya çevrilemez; puanla reklam alınabilirse puan dolaylı olarak para değeri kazanır ve sıralama adaleti bozulur.
+2. En az bütçe 100 jeton, en çok 5.000 jeton / kampanya. Süre 1, 3 veya 7 gün.
+   Neden: Alt sınır olmadan çok küçük kampanyalar sistemi meşgul eder ama sonuç vermez; kullanıcı da "işe yaramadı" der.
+3. "Öne çıkarıldı" etiketi zorunlu, kaldırılamaz; videoya dokunulduğunda "Bu video ücretli olarak öne çıkarıldı" bilgisi.
+   Neden: Şeffaflık; kullanıcı güveni ve reklam mevzuatı.
+4. Moderasyon: Ödeme alındığında jeton "bloke" edilir (henüz harcanmaz), video "İnceleniyor" olur. Otomatik kontrol (çıplaklık, şiddet, telif müzik, metin filtresi) + gerekirse insan onayı. Hedef süre 1 saat. Reddedilirse bloke jetonun TAMAMI anında iade edilir ve neden yazılır.
+   Neden: Ücretli dağıtım, kötü içeriği çok hızlı yayabilir; onaydan önce para kesilmemesi kullanıcıyı korur.
+5. Durdurma: Kullanıcı istediği an durdurabilir; harcanmayan jeton anında cüzdana döner. Süre bitip bütçe artarsa artan kısım da iade edilir.
+6. Sıklık sınırı: Aynı kullanıcıya aynı öne çıkarılmış video en fazla 2 kez gösterilir (24 saat içinde 1). Kullanıcı "İlgilenmiyorum" derse bir daha hiç gösterilmez.
+   Neden: Aynı reklamı tekrar tekrar görmek akışı bozar ve uygulamadan soğutur.
+7. Akış yoğunluğu: Bir kullanıcının akışında en fazla her 7 videoda 1 öne çıkarılmış video (ilk 3 video asla reklam değil).
+   Neden: Keşfet reklam panosuna dönmemeli; organik içerik her zaman ağırlıkta.
+8. Ücretlendirme: İzlenme başına jeton (örn. 1 jeton ≈ 10 gösterim, hedefe göre katsayı: takipçi/profil/oda hedefleri daha pahalı). "İzlenme" = video en az 2 saniye ekranda kaldı.
+   Neden: Kullanıcı sadece gerçek görüntülemeye para öder; kaydırıp geçilen video sayılmaz.
+9. Kendi kendine izlenme, takipçilerin bot hesapları ve aynı cihazdan tekrarlar sayılmaz (sahtekârlık filtresi).
+10. Kitle hedeflemede hassas veri yok: din, siyaset, sağlık gibi alanlarla hedefleme yapılamaz; 18 yaş altı hedeflenemez.
+
+-----------------------------------------------------------------
+9) VERİTABANINI YORMAYAN MİMARİ
+-----------------------------------------------------------------
+Genel fikir: Veritabanı sadece "kalıcı gerçek"i tutar. Sık değişen her şey (sayaçlar, akış listeleri, bütçe düşümü) önce Redis'te/hafızada döner, toplu halde veritabanına yazılır.
+
+a) Video yükleme
+- İstemci sunucudan imzalı yükleme adresi (signed URL) alır ve videoyu DOĞRUDAN nesne depolamaya (S3 / R2 / GCS) yükler. Sunucudan video baytı geçmez.
+- Yükleme bitince kuyruğa iş düşer → transcode servisi HLS'e çevirir (240p/480p/720p, 2–4 sn parçalar) + kapak ve 6 kare önizleme üretir → CDN üzerinden sunulur.
+- Veritabanına tek satır: videos(id, user_id, hls_url, cover_url, caption, hashtags[], city, visibility, allow_comments, status, created_at).
+  Neden: Video trafiği uygulama sunucusunu ve veritabanını hiç meşgul etmez; CDN önbelleği izlenmeleri ucuz ve hızlı yapar.
+
+b) Akış (Senin İçin)
+- Her kullanıcı için arka planda "aday listesi" hazırlanır (ilgi, burç/hobi eşleşmesi, takip, şehir, popülerlik) ve Redis'te tutulur: feed:{userId} → ~200 video id, TTL birkaç saat.
+- Sıralama sunucuda yapılır; istemci 10'arlı sayfalar çeker (cursor ile), oynayan videodan 3 sonra yeni sayfa ve sonraki 2 videonun ilk HLS parçası önceden yüklenir (prefetch).
+- Video kartı bilgileri (açıklama, sayaçlar, yaratıcı adı/çerçevesi) Redis'te önbellekli: video:{id} hash.
+- "Şu an masada" bilgisi veritabanından değil, oyun/oda sunucusunun hafızasındaki çevrimiçi durumundan (presence) gelir.
+  Neden: Her kaydırmada veritabanına sorgu atılmaz; akış hazır listeden okunur.
+
+c) Beğeni, izlenme, kaydetme sayaçları
+- Sayaçlar Redis'te INCR ile artar (video:{id}:likes, :views). Bir işçi her 30–60 sn'de toplu olarak (batch UPDATE) veritabanına yazar.
+- "Ben beğendim mi" bilgisi: likes(user_id, video_id) tablosuna yazma da kuyruk üzerinden toplu yapılır; okuma için kullanıcının son beğenileri Redis set'inde.
+  Neden: Popüler bir videoya saniyede yüzlerce beğeni gelir; her biri ayrı veritabanı yazması olursa veritabanı kilitlenir.
+
+d) Yorumlar
+- Yorumlar 20'şerli sayfalanır (cursor: created_at + id). Yanıtlar ancak "yanıtları gör"e basınca yüklenir.
+- Yorum sayısı ve yorum beğenileri de Redis sayacı + toplu yazma.
+- "Öne çıkanlar" sıralaması yorum yazılırken değil, birkaç dakikada bir arka planda hesaplanır.
+
+e) Öne çıkarma dağıtımı
+- Onaylanan kampanyalar campaigns tablosunda (id, video_id, user_id, goal, targeting JSON, budget, spent, start, end, status).
+- Aktif kampanyalar her dakika hafızadaki "kampanya havuzu"na yüklenir (Redis'te ads:active + hedefleme indeksleri).
+- Akış sayfası hazırlanırken her N. (7.) sıraya bir "reklam yuvası" eklenir; bu yuva havuzdan kullanıcının kitlesine uyan, sıklık sınırına takılmayan kampanyayla doldurulur.
+- Gösterim sayılınca bütçe Redis'te atomik düşülür (DECRBY camp:{id}:budget). Bütçe 0'a inince kampanya havuzdan anında çıkar.
+- Sıklık sınırı: Redis'te freq:{userId}:{campId} sayaç, TTL 24 saat.
+- Her 5–10 dakikada bir mutabakat işi: Redis'teki harcamayı veritabanındaki campaigns.spent'e yazar ve jeton defterine (ledger) tek satır işler. Durdurmada önce mutabakat yapılır, sonra kalan jeton iade edilir.
+  Neden: Her gösterimde veritabanında bakiye güncellemek imkânsız yük getirir; Redis'te düşüp periyodik kesinleştirmek hem hızlı hem para açısından tutarlı.
+
+f) Jeton (para) işlemleri
+- Jeton bakiyesi her zaman veritabanında, işlem defteri (wallet_ledger: id, user_id, amount, type[promo_hold|promo_spend|promo_refund|...], ref_id, created_at) ile tutulur. Bloke/harcama/iade hepsi defter satırıdır, idempotent anahtarla.
+  Neden: Para hiçbir zaman sadece önbellekte durmamalı; defter sayesinde her jetonun nereye gittiği denetlenebilir.
+
+g) Analitik (sonuç ekranı)
+- Ham olaylar (gösterim, izlenme, profil ziyareti, takip, selam) olay akışına (Kafka/Redis Stream veya ClickHouse) yazılır, veritabanına değil.
+- Saatlik işçi bunları özet tablolara toplar: campaign_stats_hourly(campaign_id, hour, views, profile_visits, follows, selams, spent) ve campaign_audience_daily(campaign_id, day, city, age_bucket, count).
+- Sonuç ekranı sadece bu özet tablolardan okur ve 5 dk önbelleklenir. "Son güncelleme 14:00" yazısı bunu kullanıcıya dürüstçe söyler.
+  Neden: Sonuçları her açılışta ham verilerden canlı hesaplamak veritabanını en çok yoran şey olurdu.
+
+-----------------------------------------------------------------
+10) SIRAYLA YAPILACAKLAR (öneri)
+-----------------------------------------------------------------
+1. Akış ekranı + video yükleme (imzalı URL, HLS, CDN) + beğeni/yorum.
+2. Kankalar sekmesi (mevcut eşleşme verisi ile).
+3. Öne Çıkar ekranı + moderasyon kuyruğu + jeton bloke/iade defteri.
+4. Reklam yuvası dağıtımı + sıklık sınırı + bütçe mutabakatı.
+5. Saatlik analitik + sonuç ekranı.
+  Neden: Önce insanlar video atıp izlemeli; içerik olmadan öne çıkarmanın anlamı yok. Para işleri en sona, en sağlam haliyle.
