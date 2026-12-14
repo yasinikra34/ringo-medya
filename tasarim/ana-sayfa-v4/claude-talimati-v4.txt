@@ -1,0 +1,106 @@
+Ringo v4: ana sayfa yenilemesi. Ek: ringo-ana-sayfa-v4.png (referans mockup), ringo-ana-sayfa-v4.html (kaynak), ringo-logo-seffaf.png (logo). Mockup birebir uygulanacak. Önceki v3 talimatındaki kurallar geçerlidir; aşağıdakilerle çelişen yerlerde bu dosya geçerlidir.
+
+EN ÖNEMLİ DEĞİŞİKLİK: ZEMİN PARLAK CİLALI SİYAH
+- Bütün sayfaların zemini artık parlak cilalı siyah olacak (lacivert değil). v3'teki lacivert #1A1F4F → #10143A kaldırıldı.
+- Beyaz veya soluk yüzey olmayacak. Tek yazı tipi Nunito.
+
+Zemin CSS (tüm sayfalar):
+body {
+  background-color: #060608;
+  background-image:
+    linear-gradient(118deg, rgba(255,255,255,0) 30%, rgba(255,255,255,.055) 44%, rgba(255,255,255,.018) 50%, rgba(255,255,255,0) 60%), /* hafif çapraz ışık şeridi */
+    radial-gradient(120% 55% at 50% -8%, rgba(255,255,255,.11) 0%, rgba(255,255,255,.03) 40%, rgba(255,255,255,0) 70%), /* üstten cilalı yansıma */
+    radial-gradient(90% 40% at 50% 105%, rgba(255,255,255,.045) 0%, rgba(255,255,255,0) 70%),
+    linear-gradient(180deg, #0E0E12 0%, #08080B 45%, #050507 100%);
+  background-attachment: fixed;
+  color: #FFFFFF;
+}
+Parlaklıklar çok hafif olmalı; zemin siyah kalmalı, griye dönmemeli.
+
+Nötr yüzeyler (oda listesi kartları, listeler, alt sayfalar, inputlar): artık lacivert değil, parlak cilalı koyu grafit.
+.surface {
+  background: linear-gradient(180deg, #1C1C21 0%, #141418 100%);
+  border-radius: 20px;
+  box-shadow: inset 0 1.5px 0 rgba(255,255,255,.10), 0 4px 0 #050506, 0 10px 24px rgba(0,0,0,.45);
+}
+- Ana yazı: #FFFFFF. İkincil yazı: #A6A6B2 (eski #B8BEE6 yerine, nötr gri).
+- Ayırıcı çizgiler: rgba(255,255,255,.08).
+
+ALT MENÜ (siyah cilalı)
+.nav {
+  background: linear-gradient(180deg, #131316 0%, #0A0A0C 100%);
+  border-top: 1px solid rgba(255,255,255,.09);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.06), 0 -10px 28px rgba(0,0,0,.55);
+}
+- Pasif sekme ikon ve yazısı: #8C8C98.
+- Aktif sekme: #FF2E93, ikonun altında hafif pembe ışıma (drop-shadow 0 0 6px rgba(255,46,147,.55)).
+- Sekmeler aynı: Ana Sayfa, Keşfet, Odalar, Mesajlar, Profil.
+
+RENKLER (değişmedi)
+- Marka pembesi #FF2E93, koyu alt kenar #D11A74.
+- Gökkuşağı: #FF2E93 → #8B3DFF → #2F6BFF → #00C2E0 → #3DDC5A → #FFD21F → #FF8A1F. Sadece logo, Keşfet kartının altındaki ince çizgi ve konuşan/canlı halkalar.
+- Bölüm renkleri: Keşfet #00C2E0, Sohbet Odaları #FF2E93, Görüntülü #2F6BFF, Oyunlar #FFD21F / #FF8A1F. Çevrimiçi: #3DDC5A.
+- Mor sadece gökkuşağının içinde ve VIP vurgularında.
+
+ANA SAYFA (sade, başka hiçbir şey yok)
+1) Logo: ringo-logo-seffaf.png üstte ortada, v3'teki yerinde ve boyutunda (yükseklik 236px, üstten 6px boşluk). Konumu ve boyutu değişmeyecek. Gölge: drop-shadow(0 12px 26px rgba(0,0,0,.6)).
+
+2) Keşfet kartı (büyük, canlı, cilalı camgöbeği). Kartın tamamı buton; "Kankaları gör" butonu KALDIRILDI.
+- Ölçü: yanlardan 20px boşluk, üstten logoya 24px, köşe 30px, iç boşluk 24px 22px, en az yükseklik 214px.
+- İçerik:
+  - Üst satır: solda "Keşfet" (36px, 900 kalınlık), altında "Sana uygun kankaları bul" (16px, 700, #E8FCFF).
+  - Sağ üstte küçük yuvarlak ok işareti (52px daire, yarı saydam beyaz cam görünümü, içinde beyaz › oku). Bu ayrı bir buton değil, kartın tıklanabilir olduğunu gösteren işaret.
+  - Altta üst üste binen 4 avatar: E (turuncu), M (mavi), Z (yeşil), "+9" (koyu camgöbeği #0B6E82 → #064F5F). Avatarlar 50px, aralarında -14px bindirme, kenarlık 3px #00B4D2 (kart rengiyle aynı, beyaz halka yok). E, M, Z'nin sağ altında 14px yeşil #3DDC5A çevrimiçi noktası.
+  - Kartın alt kenarında ince gökkuşağı çizgisi (4px, yanlardan 24px içeride).
+- Sağ tarafta hafif, yarı saydam daire desenleri (dekor, çok silik).
+CSS:
+.kesfet {
+  position: relative; overflow: hidden; border-radius: 30px; color: #fff; cursor: pointer;
+  background: linear-gradient(155deg, #3ADDF4 0%, #00C2E0 42%, #00A6C6 100%);
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.60), inset 0 -2px 0 rgba(0,60,80,.18),
+              0 7px 0 #00788F, 0 18px 40px rgba(0,194,224,.30), 0 6px 14px rgba(0,0,0,.45);
+}
+.kesfet::before { /* üst cilalı parlama */
+  content: ''; position: absolute; left: 0; right: 0; top: 0; height: 50%;
+  background: linear-gradient(180deg, rgba(255,255,255,.42), rgba(255,255,255,.02));
+  border-radius: 30px 30px 60% 60% / 30px 30px 18px 18px; pointer-events: none;
+}
+- Basınca kart 2px aşağı insin ve alt kenar 7px'ten 3px'e düşsün (3D buton hissi).
+
+3) Keşfet'in altında alt alta iki kart. Sadece ikon + başlık; alt yazı yok ("128 oda canlı", "Okey, tavla ve daha fazlası", "Sesli ve görüntülü odalar" kaldırıldı). Sağdaki ok daireleri de kaldırıldı; kartın tamamı buton.
+- "Sohbet Odaları": cilalı canlı pembe, solda sohbet balonu ikonu. Odalar sayfasını açar.
+- "Oyunlar": cilalı canlı sarı-turuncu, solda oyun kolu ikonu, yazı koyu kahve #2E1D00. Oyunlar sayfasını açar.
+- Ölçü: yükseklik 108px, köşe 28px, yanlardan 22px iç boşluk, kartlar arası 16px, Keşfet'e 20px. İkon kutusu 68x68, köşe 22px, yarı saydam cam; ikon 36px. Başlık 27px, 900 kalınlık, ikondan 18px sonra.
+CSS:
+.entry {
+  position: relative; overflow: hidden; display: flex; align-items: center; gap: 18px;
+  height: 108px; border-radius: 28px; padding: 0 22px; cursor: pointer;
+}
+.entry::before {
+  content: ''; position: absolute; left: 0; right: 0; top: 0; height: 52%;
+  background: linear-gradient(180deg, rgba(255,255,255,.40), rgba(255,255,255,.02));
+  border-radius: 28px 28px 60% 60% / 28px 28px 16px 16px; pointer-events: none;
+}
+.entry::after { /* sağ altta silik dekoratif daire */
+  content: ''; position: absolute; right: -34px; bottom: -52px; width: 150px; height: 150px; border-radius: 50%;
+  background: rgba(255,255,255,.11); border: 2px solid rgba(255,255,255,.10);
+}
+.sohbet-odalari {
+  background: linear-gradient(155deg, #FF6BB2 0%, #FF2E93 48%, #EC2086 100%);
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.60), 0 7px 0 #B8146A, 0 18px 36px rgba(255,46,147,.30), 0 6px 14px rgba(0,0,0,.45);
+  color: #fff;
+}
+.oyunlar {
+  background: linear-gradient(155deg, #FFE066 0%, #FFC81F 45%, #FF9418 100%);
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.65), 0 7px 0 #C06E00, 0 18px 36px rgba(255,160,31,.28), 0 6px 14px rgba(0,0,0,.45);
+  color: #2E1D00;
+}
+
+4) Alt menü (yukarıdaki siyah cilalı stil).
+
+Ana sayfada başka bölüm olmayacak: oda listesi, eşleşme kartları, oyunlar listesi, arkadaşlar kendi sayfalarında kalacak. Sayfalar ayrı kalacak.
+
+KORUNACAKLAR
+- Jetonla alınan profil çerçeveleri ve çerçeve mağazası.
+- Kendi profilinde Jeton ve Puan cüzdan kartı ve "?" bilgi sayfası.
+- Eşleşme (Sana Uygun Kankalar, uyum %), oyun odası (4 oyuncu + izleyiciler, "Sıraya gir") ve görüntülü oda düzenleri; sadece zeminleri ve nötr yüzeyleri siyah cilalı stile uyarlanacak.
