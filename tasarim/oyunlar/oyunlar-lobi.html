@@ -1,0 +1,119 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:390px;background:#050507;font-family:Nunito,sans-serif;color:#fff;-webkit-font-smoothing:antialiased}
+.scr{position:relative;width:390px;height:844px;overflow:hidden;background:
+  linear-gradient(118deg, rgba(255,255,255,0) 30%, rgba(255,255,255,.055) 44%, rgba(255,255,255,.018) 50%, rgba(255,255,255,0) 60%),
+  radial-gradient(120% 55% at 50% -8%, rgba(255,255,255,.11) 0%, rgba(255,255,255,.03) 40%, rgba(255,255,255,0) 70%),
+  radial-gradient(90% 40% at 50% 105%, rgba(255,255,255,.045) 0%, rgba(255,255,255,0) 70%),
+  linear-gradient(180deg,#0E0E12 0%,#08080B 45%,#050507 100%)}
+.sb{height:34px;display:flex;align-items:center;justify-content:space-between;padding:0 24px;font-size:14px;font-weight:800;color:#fff}
+.sb .r{display:flex;gap:6px;align-items:center}.sb svg{width:17px;height:17px}
+.nav{position:absolute;left:0;right:0;bottom:0;height:74px;display:flex;padding:8px 6px 18px;background:linear-gradient(180deg,#131316 0%,#0A0A0C 100%);border-top:1px solid rgba(255,255,255,.09);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 -10px 28px rgba(0,0,0,.55);z-index:20}
+.nav div{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:800;color:#8C8C98}
+.nav svg{width:24px;height:24px;stroke:#8C8C98;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.nav .on{color:#FF2E93}.nav .on svg{stroke:#FF2E93;filter:drop-shadow(0 0 6px rgba(255,46,147,.55))}
+.ico{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.gph{background:linear-gradient(180deg,#1C1C21 0%,#141418 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.09),inset 0 -1px 0 rgba(0,0,0,.5),0 3px 0 #0A0A0C,0 8px 18px rgba(0,0,0,.45)}
+.av{border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;flex:none;position:relative;background-size:cover;background-position:center}
+
+.hd{display:flex;align-items:center;gap:10px;padding:6px 18px 0}
+.bk{width:40px;height:40px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#fff}
+.bk svg{width:22px;height:22px}
+.ttl{flex:1}
+.ttl h1{font-size:28px;font-weight:900;letter-spacing:-.6px;line-height:1.05}
+.ttl p{font-size:12.5px;font-weight:800;color:#A6A6B2;display:flex;align-items:center;gap:6px;margin-top:2px}
+.ldot{width:8px;height:8px;border-radius:50%;background:#3DDC5A;box-shadow:0 0 0 3px rgba(61,220,90,.18),0 0 10px #3DDC5A;flex:none}
+.coin{display:flex;align-items:center;gap:6px;height:36px;padding:0 12px 0 6px;border-radius:18px;font-weight:900;font-size:14px}
+.coin i{width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFF3A8 0%,#FFD21F 40%,#E08A00 100%);box-shadow:inset 0 -2px 0 rgba(120,60,0,.45),0 0 10px rgba(255,210,31,.45);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;color:#7A4300;font-weight:900}
+/* hero */
+.hero{position:relative;margin:26px 18px 0;height:204px;border-radius:30px;cursor:pointer}
+.hero .bgc{position:absolute;inset:0;border-radius:30px;overflow:hidden;background:linear-gradient(155deg,#FFE45C 0%,#FFD21F 38%,#FFA51F 72%,#FF8A1F 100%);box-shadow:inset 0 2px 0 rgba(255,255,255,.7),inset 0 -3px 0 rgba(150,60,0,.25),0 7px 0 #C25E00,0 22px 44px rgba(255,150,31,.32),0 6px 14px rgba(0,0,0,.5)}
+.hero .bgc:before{content:'';position:absolute;left:0;right:0;top:0;height:48%;background:linear-gradient(180deg,rgba(255,255,255,.45),rgba(255,255,255,0));}
+.hero .bgc .c1{position:absolute;right:-50px;top:-70px;width:230px;height:230px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.35),rgba(255,255,255,0) 70%)}
+.hero .bgc .c2{position:absolute;left:150px;bottom:-90px;width:200px;height:200px;border-radius:50%;border:2px solid rgba(255,255,255,.22)}
+.hero .bgc .rb{position:absolute;left:22px;right:22px;bottom:0;height:4px;border-radius:4px 4px 0 0;background:linear-gradient(90deg,#FF2E93,#8B3DFF,#2F6BFF,#00C2E0,#3DDC5A,#FFD21F,#FF8A1F);opacity:.9}
+.hero .tx{position:absolute;left:22px;top:22px;color:#2E1D00;z-index:2}
+.hero .tag{display:inline-flex;align-items:center;gap:5px;background:rgba(46,29,0,.88);color:#FFD21F;font-size:11px;font-weight:900;letter-spacing:.6px;padding:5px 9px 5px 7px;border-radius:10px}
+.hero .tag svg{width:13px;height:13px}
+.hero h2{font-size:34px;font-weight:900;letter-spacing:-1px;line-height:1;margin-top:10px}
+.hero p{font-size:13.5px;font-weight:800;color:#5C3A00;margin-top:6px;white-space:nowrap;line-height:1.25}
+.hero .go{position:absolute;left:22px;bottom:20px;display:flex;align-items:center;gap:8px;z-index:3}
+.pbtn{height:42px;padding:0 18px 0 8px;border-radius:21px;display:flex;align-items:center;gap:8px;font-weight:900;font-size:15px;color:#fff;background:linear-gradient(180deg,#FF5AAE 0%,#FF2E93 55%,#F01F85 100%);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.55),0 4px 0 #D11A74,0 10px 20px rgba(209,26,116,.45)}
+.pbtn b{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.95);color:#FF2E93;display:flex;align-items:center;justify-content:center}
+.pbtn b svg{width:15px;height:15px;margin-left:2px}
+.hero .open{font-size:12px;font-weight:900;color:#5C3A00;display:flex;align-items:center;gap:5px}
+.hero .open .ldot{box-shadow:0 0 0 3px rgba(61,220,90,.25)}
+.art{position:absolute;z-index:4;filter:drop-shadow(0 14px 18px rgba(80,30,0,.45))}
+/* chips */
+.chips{display:flex;gap:8px;padding:20px 18px 0;overflow:hidden;white-space:nowrap}
+.chip{flex:none;height:36px;padding:0 14px;border-radius:18px;display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:900;color:#E9E9F0}
+.chip i{width:8px;height:8px;border-radius:50%}
+.chip em{font-style:normal;color:#7E7E8C;font-weight:800;font-size:12px}
+.chip.on{color:#2E1D00;background:linear-gradient(180deg,#FFE15A,#FFC21F);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.6),0 3px 0 #C27A00,0 8px 16px rgba(255,190,31,.25)}
+.chip.on em{color:#7A4E00}
+/* section */
+.sec{display:flex;justify-content:space-between;align-items:baseline;padding:0 18px;margin-top:20px}
+.sec h3{font-size:19px;font-weight:900;letter-spacing:-.3px;display:flex;align-items:center;gap:8px}
+.sec a{font-size:13px;font-weight:900;color:#FF5AAE}
+.cnt{font-size:11px;font-weight:900;color:#3DDC5A;background:rgba(61,220,90,.12);padding:2px 7px;border-radius:8px}
+/* friends */
+.fr{display:flex;gap:12px;padding:12px 18px 0;overflow:hidden}
+.f{flex:none;width:62px;display:flex;flex-direction:column;align-items:center}
+.fa{width:58px;height:58px;border-radius:50%;padding:3px;position:relative}
+.fa .av{width:52px;height:52px;border:2.5px solid #0B0B0E;font-size:19px}
+.fa .gb{position:absolute;right:-5px;bottom:-3px;width:26px;height:26px;border-radius:9px;background:#1C1C21;border:2px solid #0B0B0E;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.6)}
+.fa .gb img{width:21px;height:21px;object-fit:contain}
+.f .n{font-size:12px;font-weight:900;margin-top:6px}
+.f .s{font-size:10.5px;font-weight:900;color:#3DDC5A;display:flex;align-items:center;gap:3px}
+.f .s svg{width:11px;height:11px}
+.f .s.w{color:#A6A6B2}
+/* tables */
+.tbs{display:flex;gap:12px;padding:12px 18px 2px;overflow:hidden}
+.tb{flex:none;width:262px;border-radius:24px;padding:14px;position:relative;overflow:hidden}
+.tb .glow{position:absolute;right:-50px;top:-60px;width:160px;height:160px;border-radius:50%;opacity:.22}
+.tb .top{display:flex;align-items:center;gap:10px;position:relative}
+.tb .gi{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.4),0 3px 0 rgba(0,0,0,.35)}
+.tb .gi img{width:40px;height:40px;object-fit:contain;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}
+.tb .nm{font-size:15.5px;font-weight:900;line-height:1.1}
+.tb .sub{font-size:11.5px;font-weight:800;color:#A6A6B2;margin-top:2px}
+.live{margin-left:auto;align-self:flex-start;display:flex;align-items:center;gap:5px;font-size:10.5px;font-weight:900;color:#3DDC5A;background:rgba(61,220,90,.12);border:1px solid rgba(61,220,90,.25);padding:3px 8px;border-radius:9px;letter-spacing:.4px}
+.live i{width:6px;height:6px;border-radius:50%;background:#3DDC5A;box-shadow:0 0 6px #3DDC5A}
+.tb .mid{display:flex;align-items:center;margin-top:12px;position:relative}
+.seat{width:34px;height:34px;margin-right:-8px;border:2.5px solid #18181C;font-size:13px}
+.seat.sp{box-shadow:0 0 0 2px #18181C,0 0 0 4px transparent}
+.emp{width:34px;height:34px;border-radius:50%;border:2px dashed rgba(255,210,31,.7);background:rgba(255,210,31,.08);color:#FFD21F;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:17px;margin-left:4px}
+.sc{margin-left:12px;font-size:13px;font-weight:900}.sc span{color:#A6A6B2;font-weight:800}
+.tb .bot{display:flex;align-items:center;justify-content:space-between;margin-top:12px;position:relative}
+.meta{display:flex;gap:12px;font-size:12px;font-weight:800;color:#A6A6B2}
+.meta span{display:flex;align-items:center;gap:4px}.meta svg{width:14px;height:14px}
+.ybtn{height:32px;padding:0 14px;border-radius:12px;display:flex;align-items:center;font-size:13px;font-weight:900;color:#2E1D00;background:linear-gradient(180deg,#FFE15A,#FFC21F);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.6),0 3px 0 #C27A00}
+/* grid */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px 12px;padding:14px 18px 0}
+.g{display:flex;flex-direction:column;align-items:center;position:relative}
+.gt{width:100%;height:104px;border-radius:24px;position:relative;margin-top:10px}
+.gt .bg{position:absolute;inset:0;border-radius:24px;overflow:hidden}
+.gt .bg:before{content:'';position:absolute;left:0;right:0;top:0;height:50%;background:linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,0))}
+.gt .bg:after{content:'';position:absolute;left:-20%;right:-20%;bottom:-55%;height:90%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.28),rgba(0,0,0,0))}
+.gt img{position:absolute;left:50%;top:50%;transform:translate(-50%,-56%);max-width:94px;max-height:88px;object-fit:contain;filter:drop-shadow(0 8px 8px rgba(0,0,0,.4));z-index:2}
+.gt .bd{position:absolute;top:-8px;right:-4px;z-index:3;font-size:10px;font-weight:900;padding:3px 7px;border-radius:8px;letter-spacing:.4px;border:2px solid #0B0B0E}
+.bd.yeni{background:#FF2E93;color:#fff}.bd.pop{background:#FFD21F;color:#2E1D00}
+.g .nm{font-size:13.5px;font-weight:900;margin-top:9px;text-align:center;line-height:1.1;white-space:nowrap}
+.g .on{font-size:11px;font-weight:800;color:#A6A6B2;display:flex;align-items:center;gap:4px;margin-top:3px}
+.g .on i{width:6px;height:6px;border-radius:50%;background:#3DDC5A;box-shadow:0 0 6px #3DDC5A}
+.tam .grid{padding-bottom:110px}
+.sug{margin-top:10px;height:104px;border-radius:24px;border:2px dashed rgba(255,210,31,.45);background:linear-gradient(160deg,rgba(255,210,31,.10),rgba(255,138,31,.04));padding:14px 14px;display:flex;flex-direction:column;justify-content:space-between}
+.sug b{font-size:15px;font-weight:900;color:#FFD21F;display:block}.sug span{font-size:11.5px;font-weight:800;color:#A6A6B2;line-height:1.3;display:block;margin-top:3px}
+.sug .ybtn{height:28px;font-size:12px;padding:0 12px;border-radius:10px}
+</style></head><body style="height:844px"><div class="scr " style="height:844px"><div class="sb"><span>20:36</span><span class="r"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 20h3v-5H2zm5 0h3v-9H7zm5 0h3V6h-3zm5 0h3V2h-3z"/></svg><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20.5 1.5 9.8A15 15 0 0 1 12 5.5a15 15 0 0 1 10.5 4.3z"/></svg><svg viewBox="0 0 26 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="7" width="19" height="10" rx="2.5"/><rect x="4" y="9" width="13" height="6" rx="1" fill="currentColor"/><path d="M23 10v4" stroke-width="2.4" stroke-linecap="round"/></svg></span></div><div class="hd"><div class="bk gph"><svg class="ico" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></div><div class="ttl"><h1>Oyunlar</h1><p><i class="ldot"></i>3.412 kanka oynuyor</p></div>
+<div class="coin gph"><i>R</i>2.450</div><div class="bk gph" style="width:36px;height:36px;border-radius:13px"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></div></div><div class="hero"><div class="bgc"><div class="c1"></div><div class="c2"></div><div class="rb"></div></div>
+<div class="tx"><span class="tag"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 2 4 14h7l-1.5 8L20 10h-7z"/></svg>ANINDA EŞLEŞ</span><h2>Hızlı Oyna</h2><p>Sana uygun masa 3 sn'de</p><div class="open" style="margin-top:6px"><i class="ldot"></i>1.284 masa açık</div></div>
+<div class="go"><div class="pbtn"><b><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg></b>Oyna</div></div>
+<img class="art" src="kesik/ringo-batak.png" style="width:112px;right:14px;top:-22px;transform:rotate(14deg)">
+<img class="art" src="kesik/ringo-101-okey.png" style="width:150px;right:4px;top:74px;transform:rotate(-8deg)">
+</div><div class="chips"><div class="chip on">Tümü<em>28</em></div><div class="chip gph"><i style=background:#FF2E93;box-shadow:0 0 8px #FF2E93></i>Kart<em>5</em></div><div class="chip gph"><i style=background:#00C2E0;box-shadow:0 0 8px #00C2E0></i>Taş & Tahta<em>8</em></div><div class="chip gph"><i style=background:#2F6BFF;box-shadow:0 0 8px #2F6BFF></i>Beceri<em>11</em></div><div class="chip gph"><i style=background:#FFD21F;box-shadow:0 0 8px #FFD21F></i>Parti<em>4</em></div></div><div class="sec"><h3>Kankaların oynuyor <span class="cnt">5 canlı</span></h3><a>Tümü</a></div><div class="fr"><div class="f"><div class="fa" style="background:conic-gradient(from 200deg,#FF2E93,#8B3DFF,#2F6BFF,#00C2E0,#3DDC5A,#FFD21F,#FF8A1F,#FF2E93);box-shadow:0 0 14px rgba(255,46,147,.45)"><div class="av " style="background-image:url(img/yuz-elif.jpg);"></div><div class="gb"><img src="kesik/ringo-101-okey.png"></div></div><div class="n">Elif</div><div class="s"><svg class="ico" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>İzle</div></div><div class="f"><div class="fa" style="background:linear-gradient(180deg,#FFF0A0,#FFD21F 40%,#E08A00);box-shadow:0 0 10px rgba(255,210,31,.35)"><div class="av " style="background-image:url(img/yuz-mert.jpg);"></div><div class="gb"><img src="kesik/ringo-batak.png"></div></div><div class="n">Mert</div><div class="s"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>Katıl</div></div><div class="f"><div class="fa" style="background:linear-gradient(180deg,#FF8CC6,#FF2E93);"><div class="av " style="background-image:url(img/yuz-zeynep.jpg);"></div><div class="gb"><img src="kesik/ringo-tavla.png"></div></div><div class="n">Zeynep</div><div class="s"><svg class="ico" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>İzle</div></div><div class="f"><div class="fa" style="background:linear-gradient(180deg,#7FEFFF,#00C2E0);"><div class="av " style="background-image:url(img/yuz-can.jpg);"></div><div class="gb"><img src="kesik/ringo-ludo.png"></div></div><div class="n">Can</div><div class="s"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>Katıl</div></div><div class="f"><div class="fa" style="background:linear-gradient(180deg,#FFF0A0,#FFD21F 40%,#E08A00);box-shadow:0 0 10px rgba(255,210,31,.35)"><div class="av " style="background:linear-gradient(160deg,#FF8A1F,#FF2E93);">D</div><div class="gb"><img src="kesik/ringo-mahjong.png"></div></div><div class="n">Deniz</div><div class="s"><svg class="ico" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>İzle</div></div></div><div class="sec"><h3>Canlı masalar</h3><a>Tümü</a></div><div class="tbs"><div class="tb gph"><div class="glow" style="background:radial-gradient(circle,#00C2E0,transparent 70%)"></div>
+<div class="top"><div class="gi" style="background:linear-gradient(160deg,#4FE3F7,#0089A6)"><img src="kesik/ringo-101-okey.png"></div><div><div class="nm">Akşam Okeyi</div><div class="sub">101 Okey · #1204</div></div><span class="live"><i></i>CANLI</span></div>
+<div class="mid"><div class="av seat" style="background-image:url(img/yuz-mert.jpg);"></div><div class="av seat" style="background-image:url(img/yuz-elif.jpg);"></div><div class="av seat" style="background-image:url(img/yuz-can.jpg);"></div><div class="emp">+</div><div class="sc">3/4 <span>· 1 yer boş</span></div></div>
+<div class="bot"><div class="meta"><span><svg class="ico" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>28 izleyici</span><span style="color:#FF5AAE"><svg class="ico" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>4 sesli</span></div><div class="ybtn" style="">Otur</div></div></div><div class="tb gph"><div class="glow" style="background:radial-gradient(circle,#FF2E93,transparent 70%)"></div>
+<div class="top"><div class="gi" style="background:linear-gradient(160deg,#FF5AAE,#B0125F)"><img src="kesik/ringo-batak.png"></div><div><div class="nm">Koz Kimde?</div><div class="sub">Batak · #877</div></div><span class="live"><i></i>CANLI</span></div>
+<div class="mid"><div class="av seat" style="background-image:url(img/yuz-zeynep.jpg);"></div><div class="av seat" style="background:#2F6BFF;">A</div><div class="av seat" style="background:#3DDC5A;">S</div><div class="av seat" style="background:#FF8A1F;">B</div><div class="sc">4/4 <span>· dolu</span></div></div>
+<div class="bot"><div class="meta"><span><svg class="ico" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>41 izleyici</span><span style="color:#FF5AAE"><svg class="ico" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>3 sesli</span></div><div class="ybtn" style="background:linear-gradient(180deg,#2A2A31,#1E1E24);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 3px 0 #0A0A0C">İzle</div></div></div></div><div class="sec"><h3>Tüm oyunlar</h3><a>A–Z</a></div><div class="grid"><div class="g"><div class="gt" style="box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(0,0,0,.2),0 5px 0 #005468,0 12px 22px #00C2E038,0 4px 10px rgba(0,0,0,.5)"><div class="bg" style="background:linear-gradient(160deg,#4FE3F7 0%,#00C2E0 45%,#0089A6 100%)"></div><img src="kesik/ringo-101-okey.png"><span class="bd pop">POPÜLER</span></div><div class="nm">101 Okey</div><div class="on"><i></i>12,4B çevrimiçi</div></div><div class="g"><div class="gt" style="box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(0,0,0,.2),0 5px 0 #7A0B42,0 12px 22px #FF2E9338,0 4px 10px rgba(0,0,0,.5)"><div class="bg" style="background:linear-gradient(160deg,#FF5AAE 0%,#FF2E93 45%,#B0125F 100%)"></div><img src="kesik/ringo-batak.png"><span class="bd pop">POPÜLER</span></div><div class="nm">Batak</div><div class="on"><i></i>8,1B çevrimiçi</div></div><div class="g"><div class="gt" style="box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(0,0,0,.2),0 5px 0 #005468,0 12px 22px #00C2E038,0 4px 10px rgba(0,0,0,.5)"><div class="bg" style="background:linear-gradient(160deg,#4FE3F7 0%,#00C2E0 45%,#0089A6 100%)"></div><img src="kesik/ringo-tavla.png"></div><div class="nm">Tavla</div><div class="on"><i></i>6,7B çevrimiçi</div></div><div class="g"><div class="gt" style="box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(0,0,0,.2),0 5px 0 #7A0B42,0 12px 22px #FF2E9338,0 4px 10px rgba(0,0,0,.5)"><div class="bg" style="background:linear-gradient(160deg,#FF5AAE 0%,#FF2E93 45%,#B0125F 100%)"></div><img src="kesik/ringo-pisti.png"></div><div class="nm">Ringo Pişti</div><div class="on"><i></i>5,2B çevrimiçi</div></div><div class="g"><div class="gt" style="box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(0,0,0,.2),0 5px 0 #005468,0 12px 22px #00C2E038,0 4px 10px rgba(0,0,0,.5)"><div class="bg" style="background:linear-gradient(160deg,#4FE3F7 0%,#00C2E0 45%,#0089A6 100%)"></div><img src="kesik/ringo-ludo.png"></div><div class="nm">Ludo</div><div class="on"><i></i>4,9B çevrimiçi</div></div><div class="g"><div class="gt" style="box-shadow:inset 0 2px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(0,0,0,.2),0 5px 0 #7A0B42,0 12px 22px #FF2E9338,0 4px 10px rgba(0,0,0,.5)"><div class="bg" style="background:linear-gradient(160deg,#FF5AAE 0%,#FF2E93 45%,#B0125F 100%)"></div><img src="kesik/ringo-koz-maca.png"></div><div class="nm">Koz Maça</div><div class="on"><i></i>3,8B çevrimiçi</div></div></div><div class="nav"><div class="on"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Ana Sayfa</span></div><div><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg><span>Keşfet</span></div><div><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8.5 21h7"/></svg><span>Odalar</span></div><div><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span>Mesajlar</span></div><div><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Profil</span></div></div></div></body></html>

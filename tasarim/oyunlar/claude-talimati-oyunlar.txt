@@ -1,0 +1,115 @@
+RINGO – OYUNLAR BÖLÜMÜ (LOBİ + CANLI OYUN ODASI) – CLAUDE TALİMATI
+=====================================================================
+Görseller (390x844, @3x):
+  oyunlar-lobi.png            -> Oyunlar lobisi (ilk ekran)
+  oyunlar-lobi-tam.png        -> Lobinin kaydırılmış tam hali (28 oyunun hepsi)
+  canli-oyun-odasi.png        -> Canlı okey odası, OYUNCU görünümü
+  canli-oyun-odasi-izleyici.png -> Aynı oda, İZLEYİCİ görünümü
+HTML kaynakları aynı klasörde (oyunlar-lobi.html, canli-oyun-odasi.html ...). Ölçüler ve CSS bire bir oradan alınabilir.
+Oyun görselleri: kesik/ringo-*.png (arka planı temizlenmiş mat 3D objeler, şeffaf PNG).
+
+KURALLAR (ana sayfa v4 ile aynı)
+- Lobi ve oyun odası AYRI sayfalar. Hiçbir şeyi tek sayfada birleştirme.
+- Zemin parlak cilalı siyah (bütün sayfalarda):
+  background:
+    linear-gradient(118deg, rgba(255,255,255,0) 30%, rgba(255,255,255,.055) 44%, rgba(255,255,255,.018) 50%, rgba(255,255,255,0) 60%),
+    radial-gradient(120% 55% at 50% -8%, rgba(255,255,255,.11) 0%, rgba(255,255,255,.03) 40%, rgba(255,255,255,0) 70%),
+    radial-gradient(90% 40% at 50% 105%, rgba(255,255,255,.045) 0%, rgba(255,255,255,0) 70%),
+    linear-gradient(180deg,#0E0E12 0%,#08080B 45%,#050507 100%);
+- Nötr yüzey (grafit): linear-gradient(180deg,#1C1C21,#141418), inset 0 1px 0 rgba(255,255,255,.09), alt kenar 0 3px 0 #0A0A0C.
+- İkincil yazı #A6A6B2. Beyaz veya soluk yüzey YOK.
+- Cilalı 3D: üstte beyaz parlama (üst %50, rgba(255,255,255,.35)->0), altta koyu kenar (0 4-7px 0 koyu ton), yumuşak renkli glow.
+- Font: sadece Nunito (800/900).
+- Renkler: Oyunlar sarı-turuncu #FFD21F -> #FF8A1F (üstünde yazı #2E1D00) | Ana aksiyon pembe #FF2E93 (kenar #D11A74) | Camgöbeği #00C2E0 | Mavi #2F6BFF | Yeşil #3DDC5A = canlı/çevrimiçi.
+- Gökkuşağı #FF2E93→#8B3DFF→#2F6BFF→#00C2E0→#3DDC5A→#FFD21F→#FF8A1F SADECE: konuşan halkası, hero alt çizgisi, logo.
+- Mor asla büyük dolgu değil.
+
+---------------------------------------------------------------------
+EKRAN A – OYUNLAR LOBİSİ
+---------------------------------------------------------------------
+1) Başlık (padding 18px): geri butonu 40x40 grafit r14 | "Oyunlar" 28px/900 | altında yeşil nokta + "3.412 kanka oynuyor" 12.5px #A6A6B2 (canlı sayı).
+   Sağda jeton hapı (altın coin + "2.450") ve arama butonu 36x36.
+2) HERO "Hızlı Oyna" kartı: 354x204, r30.
+   - Zemin linear-gradient(155deg,#FFE45C 0%,#FFD21F 38%,#FFA51F 72%,#FF8A1F 100%), alt kenar 0 7px 0 #C25E00, glow 0 22px 44px rgba(255,150,31,.32).
+   - Altta 4px gökkuşağı çizgi. Sağ üstte yumuşak beyaz daire parlaması.
+   - Etiket "⚡ ANINDA EŞLEŞ" (koyu hap, sarı yazı), "Hızlı Oyna" 34px/900 #2E1D00, "Sana uygun masa 3 sn'de", "● 1.284 masa açık".
+   - Pembe 3D "▶ Oyna" butonu (42px yükseklik, r21, alt kenar 0 4px 0 #D11A74).
+   - Sağda 3D okey ıstakası + kartlar kartın DIŞINA taşar (overflow visible, drop-shadow). Etkiyi veren bu taşma.
+   - Hızlı Oyna: kullanıcının son oynadığı/en sevdiği oyunda boş koltuğu olan masaya oturtur; yoksa yeni masa açar.
+3) Kategori çipleri (36px, r18, yatay kaydırma): "Tümü 28" aktif (sarı 3D), Kart 5 (pembe nokta), Taş & Tahta 8 (camgöbeği), Beceri 11 (mavi), Parti 4 (sarı).
+4) "Kankaların oynuyor" + yeşil "5 canlı" rozeti: 58px avatar, çerçeve halkası (kullanıcının jetonla aldığı çerçeve rengi), sağ altta oynadığı oyunun mini ikonu, altında isim + "İzle" (göz) / "Katıl" (oyun). Dokununca direkt o masaya izleyici olarak girer.
+5) "Canlı masalar": 262px yatay kartlar, grafit r24.
+   - Oyun ikonu (kategori renginde 3D kare), masa adı, "101 Okey · #1204", yeşil "CANLI" hapı.
+   - Koltuklar: 34px avatarlar üst üste, boş koltuk sarı kesikli "+", "3/4 · 1 yer boş".
+   - Alt: "👁 28 izleyici", pembe "🎙 4 sesli", buton: boş yer varsa sarı "Otur", doluysa grafit "İzle".
+6) "Tüm oyunlar" ızgarası: 3 sütun, gap 22/12. Kart 104px yükseklik r24, kategori renginde parlak gradyan:
+     Kart:        #FF5AAE → #FF2E93 → #B0125F (alt kenar #7A0B42)
+     Taş & Tahta: #4FE3F7 → #00C2E0 → #0089A6 (alt kenar #005468)
+     Beceri:      #6B95FF → #2F6BFF → #1C45C9 (alt kenar #102A82)
+     Parti:       #FFE15A → #FFD21F → #FF8A1F (alt kenar #B35500)
+   3D obje kartın üstünden hafif taşar. Altında isim 13.5px/900 + "● 1,2B çevrimiçi". Rozetler: "POPÜLER" sarı, "YENİ" pembe.
+   En sonda 2 sütunluk kesikli "Yeni oyun mu lazım? · Öner" kartı (28 oyun 3'e bölünmediği için boşluğu doldurur).
+7) Alt menü v4 ile aynı: Ana Sayfa, Keşfet, Odalar, Mesajlar, Profil.
+
+28 OYUN ve KATEGORİLER
+  Kart (5): Batak, Koz Maça, Ringo Pişti, Ringo 51, Renko Royale
+  Taş & Tahta (8): 101 Okey, Tavla, Domino, Ludo, Mahjong, Go, Reversi, Amiral Battı
+  Beceri (11): Bilardo, Bowling, Dart, Air Hokey, Penaltı Düellosu, Ringo Şeker, Ringo Blok, Go Go Ringo Blast, Yılan, Balık Tutma, Meyve Kes
+  Parti (4): Kelime Oyunu, Bilgi Yarışması, Yalancılar Kafesi, Vampir-Köylü
+  (Ringo 51'in kategorisi tahmin; taşla oynanıyorsa Taş & Tahta'ya alın.)
+
+---------------------------------------------------------------------
+EKRAN B – CANLI OYUN ODASI (örnek: 101 Okey)
+---------------------------------------------------------------------
+1) Üst bar: geri | "Akşam Okeyi · 101 Okey" 17px/900, altında "● Canlı · Masa #1204 · 3. el" | "👁 28" hapı | ⋯ menü.
+2) İzleyici şeridi (46px grafit hap): 5 izleyici avatarı üst üste + "+23 izleyici / sesli dinliyor".
+   Sağda sarı "✋ Söz isteyen 2" butonu: masa sahibi dokunur, liste açılır, Onayla/Reddet.
+3) Masa: 330x252 r44, grafit cilalı çerçeve (9px), içi yeşil çuha radial(#1F9A63 → #137A4B → #0A4F31), ince altın iç çizgi, çapraz ışık yansıması.
+   - Ortada: deste (kapalı taşlar, sayı rozeti "14") + GÖSTERGE taşı (Sarı 4, hafif eğik), altta "Okey: Sarı 5 ★" hapı.
+     (Gösterge Sarı 4 ise okey Sarı 5'tir. 106 taş: 4 renk x 1-13 x 2 + 2 sahte okey.)
+   - 4 köşede atılan taşlar (her oyuncu sağına atar). Benim alabileceğim taş (solumdaki oyuncunun attığı) pembe glow + "Al" etiketi.
+   - 101'de açılan perler masada: "MERT AÇTI · 112" ve mini taşlar (12-12-12 per, kırmızı 10-11-12-13 seri, sarı 9-10-11 seri = 112).
+4) Oyuncular (4 kişi):
+   - Konuşan oyuncu: GÖKKUŞAĞI halka (conic-gradient) + glow + isim yanında ses çubukları.
+   - Kamerası açık oyuncu: 76px köşeli video (üst) veya 62px yuvarlak video (yan), sağ altta kamera rozeti.
+   - Kamerası kapalı oyuncu: avatar + jetonla alınan ÇERÇEVE (altın halka + taç), mikrofon kapalıysa gri rozet.
+   - İsim hapı: "Elif 21 taş" (sarı rakam).
+   - KAMERA SADECE 4 OYUNCUDA. İzleyicide kamera yok.
+5) Masa sohbeti (sol alt, 262px genişlik): başlık "Masa sohbeti ⌄" (dokununca kapanır), en fazla 2-3 mesaj balonu (rgba(20,20,24,.78)), eski mesaj soluklaşır. Hediye mesajı sarı sistem balonu. Masanın ÜSTÜNE BİNMEZ.
+   Sağda yükselen emoji tepkileri (😂 🔥 👏), 2 sn sonra kaybolur.
+6) Oyuncu görünümü alt kısım:
+   - Benim avatarım + sarı "⏱18 Sıra sende" (dairesel sayaç) + grafit "Seri diz" / "Çift diz".
+   - ISTAKA: iki katlı ahşap ıstaka (#8A5530 → #4E2C15, cilalı), her katta 15 yuva, taş 21.5x31 r5 fildişi, rakam renkli + altında nokta.
+     Renkler: kırmızı #D62839, sarı #E39400, mavi #1E63D6, siyah #17171C. Okey taşı altın glow + "OKEY" yazısı, sahte okey yeşil ★.
+     Örnek dizilim (21 taş): üst kat: K3-K4-K5-K6 seri | M7-S7-Si7 per | S10-S11-S12 seri | Si6
+                             alt kat: Si13-K13-M13 per | M1-M2-M3 seri | S5(okey) + sahte okey | M9, K11
+   - Kontrol barı (48px r18 butonlar): Mikrofon (pembe, açık) | Kamera (mavi, açık) | Sohbet (grafit, okunmamış rozeti) | Hediye (sarı) | Tepki (grafit).
+7) İzleyici görünümü alt kısım (ıstaka YOK):
+   - Grafit kart: "Masa dolu · 4/4 – El bitince sıradaki 2 kişi oturur".
+   - Pembe büyük "Sıraya gir" (boş koltuk varsa "Masaya otur" olur) + grafit "✋ Söz iste".
+   - Kontrol barı: Mikrofon KİLİTLİ (gri, söz onaylanınca açılır) | Sohbet | Hediye | Tepki | Paylaş.
+
+---------------------------------------------------------------------
+VERİTABANINI YORMAYAN ALTYAPI (önemli)
+---------------------------------------------------------------------
+Ana fikir: canlı olan her şey BELLEKTE ve WEBSOCKET'te yaşar, veritabanına sadece kalıcı sonuç yazılır.
+
+1) Oyun durumu: her masa = oyun sunucusunda bir "oda" (Colyseus room, Socket.IO room veya Cloudflare Durable Object; Ringo'da hâlihazırda gerçek zamanlı kenar sunucusu varsa onu kullan).
+   - Taşlar, sıra, hamleler sadece RAM'de. Hamle doğrulaması sunucuda (hile olmaz).
+   - Oyun bitince TEK yazma: games tablosuna 1 satır (oyun, oyuncular, puanlar, kazanan, süre) + puan/XP güncellemesi aynı transaction'da.
+   - Kopan oyuncu için durum RAM'de 60 sn tutulur; uzun süre gerekirse Redis'e snapshot (DB'ye değil).
+2) İzleyiciler: aynı odaya "readonly" bağlanır. Oyuncuların taşlarını görmez, sadece masa durumu (atılanlar, açılan perler, sıra) gider.
+   - Yayın: delta (sadece değişen) + saniyede en fazla 5-10 güncelleme (throttle). 100 izleyiciye tek mesaj fan-out.
+3) Varlık / sayılar: "28 izleyici", "3.412 kanka oynuyor", "1.284 masa açık" Redis'te (SET/HyperLogLog + TTL 30-60 sn, heartbeat ile yenilenir). DB'de tutulmaz.
+4) Masa sohbeti: kalıcı değil. Sadece odada yayınlanır; Redis'te son 50 mesaj (LTRIM) yeni gelenler için. Küfür filtresi + kullanıcı başı rate limit (örn. 1 mesaj/sn). Şikayet edilen mesaj sadece o an raporlanıp DB'ye yazılır.
+5) Ses / kamera: yönetilen WebRTC SFU (LiveKit veya Agora). Bizim sunucuda medya akmaz.
+   - 4 oyuncu: ses yayınlar; kamera isteğe bağlı, düşük çözünürlük (240p-360p, 15 fps, simulcast).
+   - İzleyici: varsayılan SADECE SES DİNLER (subscribe audio-only), video almak için dokunur.
+   - İzleyici mikrofonu: "Söz iste" -> masa sahibi onaylar -> LiveKit token yetkisi (canPublish audio) güncellenir. Aynı anda en fazla 4 oyuncu + 2 izleyici konuşur (cap).
+   - Oda token'ı sunucuda üretilir (kısa ömürlü).
+6) Hediye / tepki: tepki emojileri sadece yayın (kayıt yok). Hediye = jeton harcaması, bu yüzden DB'ye yazılır (tek satır, idempotent işlem id ile).
+7) Lobi:
+   - "Canlı masalar" listesi oyun sunucusundan Redis'e yazılır, API 3-5 sn cache ile döner (herkes aynı cache'i okur). Alternatif: lobi kanalına websocket ile 5 sn'de bir özet.
+   - Liste sayfalama (cursor, 20'şer), ızgara lazy-load, görseller CDN'den (webp/avif, uzun cache, kartta 256px sürüm).
+   - "Kankaların oynuyor": arkadaş id'leri ile Redis presence'tan okunur (kim hangi masada), DB sorgusu yok.
+8) Kısaca: DB'ye yazılanlar = oyun sonucu, puan/XP, jeton/hediye işlemleri, şikayetler. Geri kalan her şey RAM + Redis + websocket + SFU.
