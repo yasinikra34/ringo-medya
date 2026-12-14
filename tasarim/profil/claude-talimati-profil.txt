@@ -1,0 +1,162 @@
+RINGO – PROFİL SAYFASI (KENDİ PROFİLİM) – CLAUDE TALİMATI
+=========================================================
+Görseller (bu klasörde):
+- ringo-profil.png            → ilk ekran (390x844, kaydırmadan görünen kısım)
+- ringo-profil-tam.png        → sayfanın tamamı (kaydırınca gelen Aktivite, Favori oyunlar, Rozetler)
+- ringo-profil-jeton-puan.png → (i) butonuna basınca açılan "Jeton ve Puan" bilgi kartı
+- profil.html / profil-tam.html / profil-bilgi.html → birebir HTML/CSS kaynağı (ölçü ve renkleri buradan al)
+- img/ ve kesik/ → kullanılan avatar, çerçeve ve oyun görselleri
+
+Bu talimat ana sayfa v4 ve Oyunlar talimatındaki genel kuralların devamıdır (parlak cilalı siyah zemin, tek font Nunito, beyaz/soluk yüzey yok).
+Her kararın altında "Neden:" satırı var. Bir şeyi değiştirmen gerekirse önce nedenine bak, mantığı bozma.
+
+-----------------------------------------------------------------
+0) GENEL STİL
+-----------------------------------------------------------------
+- Zemin: linear-gradient(180deg,#0E0E12 0%,#08080B 45%,#050507 100%) + üstte hafif beyaz radial parlama + 118° çapraz ince parlama şeridi (common.py .scr ile aynı).
+  Neden: Yasin bütün sayfaların parlak cilalı siyah olmasını istedi; ana sayfa ve oyunlarla birebir aynı zemin, uygulama tek parça hissettirir.
+- Kartlar (grafit): linear-gradient(180deg,#1C1C21,#141418), inset 0 1px 0 rgba(255,255,255,.09) üst parlama, 0 3px 0 #0A0A0C alt kenar, 0 8px 18px rgba(0,0,0,.45) gölge.
+  Neden: Üst ışık + koyu alt kenar "cilalı, basılabilir" hissi veriyor; düz gri kart ucuz ve yapay zeka işi gibi duruyor.
+- Yazı: beyaz #FFFFFF, ikincil yazı #A6A6B2, soluk etiket #8C8C98. Font sadece Nunito (900 başlık, 800 metin).
+  Neden: Tek font ve 3 yazı tonu sayfayı sakin ve profesyonel tutar.
+- Renkler sadece parlak cilalı palet: pembe #FF2E93 (alt kenar #D11A74), camgöbeği #00C2E0, mavi #2F6BFF, sarı-turuncu #FFD21F/#FF8A1F, yeşil #3DDC5A (sadece çevrimiçi/artış). Gökkuşağı gradyanı (#FF2E93→#8B3DFF→#2F6BFF→#00C2E0→#3DDC5A→#FFD21F→#FF8A1F) sadece halka ve ince vurgu çizgisinde.
+  Neden: Yasin "parlak cilalı renk dışına çıkma" dedi. Her renk tek bir anlam taşıyor (camgöbeği=sohbet, sarı=oyun, pembe=galibiyet/marka, mavi=kanka), böylece kullanıcı rengi görünce neyi okuduğunu anlıyor.
+- Kenar boşluğu: yatay 18px. Bölümler arası 22px. Kart köşeleri 18–22px.
+  Neden: Sabit ritim = dağınık görünmeme. Yasin "toplu, dağınık olmasın" dedi.
+
+-----------------------------------------------------------------
+1) ÜST BAR (yükseklik 46px)
+-----------------------------------------------------------------
+- Solda "Profilim" (24px/900). Sağda 2 grafit ikon butonu 38x38, radius 13: Paylaş, Ayarlar.
+  Neden: Kendi profilinde geri butonu gerekmez (alt menüden gelinir). Sadece 2 ikon, çünkü üst bar kalabalık olunca kimlik alanı ezilir.
+
+-----------------------------------------------------------------
+2) KİMLİK ALANI (kompakt, ekranın ~%30'u)
+-----------------------------------------------------------------
+- Solda çerçeveli fotoğraf: 92x127px (çerçeve görseli img/cerceve-ejder.png, kullanıcının taktığı çerçeve neyse o). Altında hafif mor parıltı drop-shadow(0 10px 18px rgba(139,61,255,.28)).
+  Neden: Eski profilde çerçeve ekranın yarısını kaplıyordu. Instagram gibi foto solda, bilgi sağda olunca aynı bilgi yarı alanda duruyor. Çerçeve sistemi kalıyor (jetonla alınıyor, Yasin'in kuralı), sadece orta boy.
+- Sağda:
+  • İsim "Yasin Göçmen" 21px/900 + küçük VIP rozeti (sarı gradyan #FFE97A→#FFC21F, 10px yazı).
+  • "@yasinikra34 · ID 100001" 13px #A6A6B2.
+  • Konum ikonu + "İstanbul" ve yeşil nokta + "Çevrimiçi" (#3DDC5A).
+  • Seviye: pembe parlak hap "★ Seviye 12" (24px yükseklik) + yanında 7px ince XP çubuğu (pembe→turuncu, %72 dolu) ve altında "2.160 / 3.000 XP".
+  Neden: Kimlik bilgisi tek bakışta okunuyor; eski profildeki ayrı Seviye/VIP hapları ve kalın XP barı yer kaplıyordu. İnce bar, ilerlemeyi gösterir ama göz yormaz (Duolingo/Clash Royale mantığı).
+- Altında 2 buton yan yana (40px yükseklik, radius 14):
+  • "Profili düzenle" grafit.
+  • "Çerçeveler" pembe parlak (#FF5AAE→#FF2E93→#F01F85, alt kenar 0 3px 0 #D11A74). Basınca çerçeve mağazasına gider.
+  Neden: Çerçeve mağazası gelir getiren yer, o yüzden sayfadaki tek pembe dolu buton o. Profili düzenle daha az kullanılır, grafit yeterli.
+
+-----------------------------------------------------------------
+3) CÜZDAN SATIRI (tek kart, ~56px)
+-----------------------------------------------------------------
+- Sol yarı: sarı jeton parası (R logolu, 34px) + "2.450" + "Jeton" + küçük sarı "+" (jeton yükle).
+- İnce ayraç.
+- Sağ yarı: camgöbeği puan madalyası (yıldızlı, 34px) + "3.480" + "Puan".
+- En sağda (i) butonu → "Jeton ve Puan" bilgi kartını açar (ringo-profil-jeton-puan.png).
+  Neden: Yasin jeton ve puanın görünmesini ama karışmamasını istedi. İki farklı şekil ve renk (sarı para = satın alınan, camgöbeği yıldız = oynayarak kazanılan) kullanıcı okumadan farkı anlasın diye. "+" sadece jetonda var, çünkü puan satın alınamaz.
+
+Bilgi kartı (bottom sheet):
+- Arka plan rgba(0,0,0,.66) karartma, kart üstten 30px yuvarlak, üst kenarda ince gökkuşağı çizgi, tutma çubuğu.
+- Başlık "Jeton ve Puan", alt yazı "İkisi de cüzdanında durur ama farklı işe yarar."
+- Yan yana 2 kart: Jeton (✓ Satın alınır, ✓ Çerçeve, hediye ve VIP için harcanır, ✗ Oyun kazanınca artmaz) / Puan (✓ Oyun oynayıp kazanılır, ✓ Seviye ve sıralamanı belirler, ✗ Satın alınamaz, satılamaz).
+- Camgöbeği not kutusu: "Puan paraya çevrilemez ve jetona dönüşmez. Sadece oynayarak kazanılır, böylece sıralama adil kalır."
+- Butonlar: "Anladım" (grafit) + "Jeton yükle" (sarı).
+  Neden: Yan yana karşılaştırma en kolay anlaşılan yol. "Paraya çevrilemez" cümlesini ayrıca kutuya koyduk, çünkü yasal açıdan da net olması gereken tek bilgi bu.
+
+-----------------------------------------------------------------
+4) "BU HAFTA" İSTATİSTİKLERİ (2x2 kart, her biri ~64px)
+-----------------------------------------------------------------
+- Başlık "Bu hafta" + sağda segment kontrol: Hafta (seçili) / Ay / Tümü.
+- 4 kart: ikon kutusu 38x38 (radius 13, renkli parlak gradyan) + büyük sayı 21px/900 + yeşil artış etiketi + açıklama.
+  • Sohbet süresi 14,5 sa (camgöbeği, saat ikonu, ↑%22)
+  • Oynanan oyun 37 (sarı, oyun kolu ikonu, ↑8)
+  • Galibiyet oranı %62 (pembe, kupa, ↑%4)
+  • Yeni kanka 6 (mavi, kişi+ ikonu, ↑2)
+  Neden: Yasin "kullanıcı burada yaptığı şeylerin istatistiğini görsün" dedi. Ringo önce sohbet uygulaması, o yüzden ilk kart sohbet süresi; oyun ve kanka sonra. Duolingo'daki gibi az sayıda büyük sayı tek bakışta okunuyor. Artış etiketi kullanıcıyı geri getiriyor ("geçen haftadan iyiyim").
+
+-----------------------------------------------------------------
+5) KANKALARIM (Instagram hikaye çemberleri + Facebook sayacı karışımı)
+-----------------------------------------------------------------
+- Başlık "Kankalarım 248" + "Tümünü gör" (pembe). Altında yeşil nokta + "12 kanka şu an çevrimiçi".
+- Yatay kaydırılan satır: ilk eleman kesik çizgili "Ekle" çemberi, sonra çevrimiçi kankalar önce. 58px çember, 3px renkli halka, yeşil çevrimiçi noktası, altında isim ve ne yaptığı:
+  • oyunda → sarı yazı (örn. "101 Okey"), sohbet odasında → pembe "Sohbette", görüntülüde → camgöbeği "Görüntülü".
+  • Odada canlı konuşan kankanın halkası gökkuşağı.
+  • Çevrimdışı olanlar en sonda, halkasız, "2 sa önce" gri.
+- "Tümünü gör" → ayrı Kankalar sayfası: Facebook gibi 3 sütunlu ızgara, arama, "Çevrimiçi / Tümü" filtresi, sayfalı yükleme.
+  Neden: Facebook'un 9'lu ızgarası çok yer kaplıyor ve profil sayfasını kalabalık yapıyor. Instagram çemberleri tek satırda daha fazla kişi gösteriyor ve "şu an ne yapıyor" bilgisiyle kullanıcı dokunup odaya/masaya katılabiliyor; bu Ringo'nun "sohbet ve arkadaşlık önce" fikrine uyuyor. Tam liste ayrı sayfada, çünkü sayfalar ayrı kalmalı.
+
+-----------------------------------------------------------------
+6) KAYDIRINCA GELENLER (ringo-profil-tam.png)
+-----------------------------------------------------------------
+a) Aktivite: başlık + sarı "🔥 9 gün seri" etiketi. Kartta 7 günlük yığılmış çubuk grafik (üst camgöbeği = sohbet, alt sarı = oyun), bugün tam parlak, diğer günler %50 opak. Sağ üstte "Bugün 2 sa 10 dk".
+   Neden: Haftalık ritmi tek grafikte gösteriyor (Steam'in oyun süresi mantığı). Seri sayacı her gün geri gelme sebebi (Duolingo'nun en güçlü özelliği).
+b) Favori oyunlarım: en çok oynanan 3 oyun. Oyun görseli 46x46 kutu, isim, "48 oyun · 31 galibiyet", sağda kazanma yüzdesi (oyun rengiyle) ve altında 6px ince kazanma çubuğu. "Tümü" → oyun bazlı tüm istatistikler.
+   Neden: 28 oyunun hepsini göstermek kalabalık yapar; ilk 3 yeterli ve kullanıcının kimliğini anlatıyor ("ben okeyciyim").
+c) Rozetler: "14 / 40" sayaç + 5 rozet (4 kazanılmış parlak renkli, 1 kilitli gri). "Tümü" → rozet sayfası.
+   Neden: Rozet koleksiyonu tamamlama isteği yaratıyor; kilitli olan bir sonraki hedefi gösteriyor.
+- Kaldırılanlar: kapak fotoğrafı, ilgi alanı çipleri, Gönderiler sekmesi, Takipçi/Takip sayaçları.
+  Neden: Yasin eski profili büyük ve dağınık buldu. Kapak fotoğrafı yer yiyordu, ilgi alanları Keşfet eşleşmesinde zaten kullanılıyor (Profili düzenle içinde kalsın), takipçi sistemi kanka sistemiyle karışıyordu.
+
+-----------------------------------------------------------------
+7) ALT MENÜ
+-----------------------------------------------------------------
+- Ana Sayfa, Keşfet, Odalar, Mesajlar, Profil. Profil aktif (pembe #FF2E93 + hafif pembe parıltı). Yükseklik 74px.
+  Neden: Diğer sayfalarla aynı menü; aktif sekme pembe, böylece kullanıcı nerede olduğunu bilir.
+
+-----------------------------------------------------------------
+8) VERİTABANINI YORMAYAN ÇALIŞMA MANTIĞI (ÖNEMLİ)
+-----------------------------------------------------------------
+Hedef: Profil açılınca veritabanına ya hiç gitmemek ya da en fazla 1 hafif okuma yapmak.
+
+8.1 Tek profil belgesi (cache)
+- Profil ekranının bütün verisi (isim, ID, şehir, seviye/XP, VIP, çerçeve, haftalık istatistik, favori 3 oyun, rozet sayısı + ilk 5 rozet, kanka sayısı) TEK bir JSON belgesi olarak Redis'te tutulur: anahtar profile:{userId}, TTL 5 dk.
+- Profil açılınca önce Redis'e bakılır; yoksa DB'den bir kere oluşturulup Redis'e yazılır.
+- Kullanıcı profilini düzenleyince, çerçeve değiştirince, oyun bitince ilgili anahtar silinir (invalidate); bir sonraki açılışta yeniden oluşur.
+  Neden: 10 ayrı sorgu yerine 1 cache okuması. Binlerce kişi profil gezince DB hiç hissetmez.
+
+8.2 İstatistikler önceden hesaplanır, canlı hesaplanmaz
+- user_stats_daily tablosu: (user_id, gun, sohbet_dk, oyun_sayisi, galibiyet, yeni_kanka). Ham log tablosundan ASLA "SUM/COUNT" ile canlı hesaplama yapılmaz.
+- Sayaçlar olay anında artırılır: oyun bitince (oyun sunucusu tek bir UPSERT: oyun_sayisi+1, galibiyet+1), odadan çıkınca (oturum süresi kadar sohbet_dk += X), arkadaşlık kabul edilince (yeni_kanka+1).
+- Haftalık/aylık/tümü değerleri: user_stats_daily'den son 7/30 satırı toplamak (en fazla 30 satır, indeksli) veya user_stats_total tablosunda tutulan toplam sayaçlar. Tümü için user_stats_total (tek satır).
+- Oyun bazlı: user_game_stats (user_id, game_id, oynanan, galibiyet) – oyun bitince tek UPSERT. Favori 3 oyun = bu tablodan ORDER BY oynanan DESC LIMIT 3, sonuç profil cache'ine girer.
+- Seri (streak): users tablosunda son_aktif_gun ve seri alanları; günün ilk aktivitesinde bir kere güncellenir.
+- Artış yüzdeleri (↑%22): bu hafta ile geçen haftanın toplamı karşılaştırılır, cache'e hesaplanmış olarak yazılır.
+  Neden: Steam de böyle çalışıyor: günleri değil toplamları tutar. Olay anında +1 yapmak çok ucuz, milyonlarca satır taramak çok pahalı.
+
+8.3 Çevrimiçi durumu ve "ne yapıyor" bilgisi DB'de DEĞİL
+- Presence Redis'te: presence:{userId} = {durum:"oyunda", oyun:"101 Okey", odaId:...}, TTL 60 sn, uygulama 30 sn'de bir yeniler (heartbeat). Websocket bağlantısı kopunca TTL ile kendiliğinden düşer.
+- Kankalar satırı: kankaların id listesi (cache) + Redis MGET ile presence toplu okunur, çevrimiçi olanlar öne sıralanır.
+- "12 kanka şu an çevrimiçi" sayısı da bu MGET sonucundan sayılır.
+  Neden: Çevrimiçi bilgisi saniyede bir değişiyor; bunu DB'ye yazmak veritabanını en hızlı öldüren şey.
+
+8.4 Kanka listesi sayfalı
+- Profilde sadece ilk 10 kanka (çevrimiçiler önce) gelir. "Tümünü gör" sayfasında 30'ar 30'ar cursor ile sayfalama (OFFSET kullanma, son id ile devam et).
+- Kanka sayısı (248) users tablosunda kanka_sayisi sayacında tutulur, ekle/sil olunca +1/-1. COUNT(*) yapılmaz.
+- Ortak kanka sayısı (başkasının profiline bakınca) sadece o profil açılınca, istek gelince hesaplanır (Redis SINTER ile iki set kesişimi) ve 10 dk cache'lenir. Kendi profilinde gösterilmez.
+  Neden: Kimse 248 kişiyi aynı anda görmüyor; ihtiyaç olunca yüklemek hem hızlı hem ucuz.
+
+8.5 Cüzdan
+- Jeton ve puan bakiyesi wallet tablosunda kullanıcı başına TEK satır (jeton, puan). Profil bu satırı okur (veya cache'teki değeri). Hareket geçmişi ayrı tabloda, profil o tabloya hiç dokunmaz.
+- Jeton harcama/yükleme işlemi transaction ile yapılır ve profil cache'i silinir.
+- Puan sadece oyun sunucusundan artar; jetona veya paraya çeviren hiçbir endpoint olmaz.
+  Neden: Bakiye tek satırdan okunur, hızlıdır. Puan için çevirme yolu olmaması kuralı kodda da garanti eder.
+
+8.6 Görseller
+- Avatar, çerçeve, oyun ve rozet görselleri CDN'den, WebP, boyutlandırılmış (avatar 128px, çerçeve 256px). Çerçeve görselleri uzun cache (1 yıl, dosya adında sürüm).
+  Neden: Sunucu ve DB görsel taşımaz; sayfa telefonda hızlı açılır.
+
+8.7 Yenileme
+- Sayfa açıkken istatistikler canlı güncellenmez; aşağı çekip yenileme (pull-to-refresh) veya sayfaya tekrar girince cache'ten gelir. Sadece presence (çevrimiçi kankalar) websocket'ten canlı güncellenir.
+  Neden: İstatistiğin saniye saniye değişmesine gerek yok, ama kankanın odaya girdiğini anında görmek sohbet uygulaması için önemli.
+
+-----------------------------------------------------------------
+9) KISA ÖZET (Claude için kontrol listesi)
+-----------------------------------------------------------------
+[ ] Siyah cilalı zemin, grafit kartlar, sadece parlak palet
+[ ] Kompakt kimlik: çerçeveli foto solda, bilgi sağda, ince XP
+[ ] Çerçeveler butonu pembe, mağazaya gider; çerçeve sistemi asla kaldırılmaz
+[ ] Cüzdan: jeton (sarı, +) / puan (camgöbeği), (i) → bilgi kartı
+[ ] Bu hafta 2x2 istatistik + Hafta/Ay/Tümü
+[ ] Kankalarım: Ekle + çevrimiçiler önce, ne yaptığı yazıyor, Tümünü gör ayrı sayfa
+[ ] Aktivite grafiği + seri, Favori 3 oyun, Rozetler
+[ ] Profil = tek Redis belgesi; istatistik önceden toplanmış; presence Redis'te; liste sayfalı; bakiye tek satır
