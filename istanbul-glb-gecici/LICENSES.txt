@@ -1,0 +1,16 @@
+Temporary Istanbul GLB asset batch
+All three assets below are listed by Mint as CC0 1.0.
+CC0 permits commercial use and does not require attribution.
+Verify each model's scale, topology, textures and suitability before game integration.
+
+galata-kulesi.glb
+Source: https://mint.gg/tr/ucretsiz-3d-modeller/galata-kulesi
+License: CC0 1.0
+
+ayasofya.glb
+Source: https://mint.gg/free-3d-models/hagia-sophia
+License: CC0 1.0
+
+turk-apartmani.glb
+Source: https://mint.gg/tr/ucretsiz-3d-modeller/turk-apartmani
+License: CC0 1.0
