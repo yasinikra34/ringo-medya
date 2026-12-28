@@ -1,0 +1,81 @@
+name: Temporary Istanbul GLB Import
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: temporary-istanbul-glb-import
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Download and validate free CC0 GLB assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p istanbul-glb-gecici
+          cd istanbul-glb-gecici
+
+          download_glb() {
+            local name="$1"
+            local url="$2"
+            local file="${name}.glb"
+            curl --fail --location --silent --show-error --retry 3 --output "$file" "$url"
+            local size
+            size="$(wc -c < "$file")"
+            if [ "$size" -lt 100000 ] || [ "$size" -gt 30000000 ]; then
+              echo "Invalid file size for $file: $size bytes"
+              exit 1
+            fi
+            local magic
+            magic="$(od -An -tc -N4 "$file" | tr -d ' \n')"
+            if [ "$magic" != "glTF" ]; then
+              echo "File is not a binary GLB: $file"
+              exit 1
+            fi
+            echo "$file | $size bytes | SHA256: $(sha256sum "$file" | cut -d ' ' -f 1)"
+          }
+
+          download_glb "galata-kulesi" "https://cdn.mint.gg/owned-artifacts/690bcf4b5eaadea26073eef1bc16b64624a6f20644ead3a0ac6049c3620a29e7"
+          download_glb "ayasofya" "https://mint.gg/free-3d-models/download/hagia-sophia.glb"
+          download_glb "turk-apartmani" "https://cdn.mint.gg/owned-artifacts/4e6afbbdac33e0ed41b21015551a991066ad88624b9a617782b87c8754e3fcab"
+
+          cat > LICENSES.txt <<'EOF'
+          Temporary Istanbul GLB asset batch
+          All three assets below are listed by Mint as CC0 1.0.
+          CC0 permits commercial use and does not require attribution.
+          Verify each model's scale, topology, textures and suitability before game integration.
+
+          galata-kulesi.glb
+          Source: https://mint.gg/tr/ucretsiz-3d-modeller/galata-kulesi
+          License: CC0 1.0
+
+          ayasofya.glb
+          Source: https://mint.gg/free-3d-models/hagia-sophia
+          License: CC0 1.0
+
+          turk-apartmani.glb
+          Source: https://mint.gg/tr/ucretsiz-3d-modeller/turk-apartmani
+          License: CC0 1.0
+          EOF
+
+      - name: Commit temporary GLB files
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add istanbul-glb-gecici/
+          git commit -m "Add temporary verified CC0 Istanbul GLB assets"
+          git push origin main
