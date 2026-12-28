@@ -1,0 +1,1 @@
+Trigger first automated Beşiktaş–Ortaköy city GLB pilot build.
