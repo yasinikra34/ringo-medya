@@ -16,69 +16,86 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 50
     steps:
-      - name: Checkout
+      - name: Checkout Ringo media repository
         uses: actions/checkout@v4
         with:
           ref: main
 
-      - name: Install tools
+      - name: Install build tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y openjdk-17-jre-headless unzip jq
+          sudo apt-get install -y openjdk-17-jdk maven git jq
 
-      - name: Download real Istanbul OSM data
+      - name: Download real Istanbul OSM data (resilient mirrors)
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p istanbul-glb-gecici
-          # Ortaköy and the adjoining Beşiktaş street network; compact pilot tile.
           BBOX="41.0385,29.0070,41.0605,29.0360"
-          QUERY="[out:xml][timeout:240];(way[building]($BBOX);relation[building]($BBOX);way[highway]($BBOX);way[waterway]($BBOX);way[leisure]($BBOX);way[natural]($BBOX);way[landuse]($BBOX);way[railway]($BBOX););(._;>;);out body;"
-          curl --fail --location --retry 4 --retry-delay 3 --silent --show-error \
-            --data-urlencode "data=$QUERY" \
-            https://overpass-api.de/api/interpreter \
-            -o istanbul-glb-gecici/besiktas-ortakoy.osm
-          test -s istanbul-glb-gecici/besiktas-ortakoy.osm
-          grep -q '<osm' istanbul-glb-gecici/besiktas-ortakoy.osm
-
-      - name: Download OSM2World release
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p /tmp/osm2world
-          URL="$(curl -fsSL https://api.github.com/repos/tordanik/OSM2World/releases/latest | jq -r '[.assets[] | select(.name | test("\\.zip$"; "i"))][0].browser_download_url')"
-          if [ -z "$URL" ] || [ "$URL" = "null" ]; then
-            echo "No ZIP release asset found for OSM2World."
+          QUERY="[out:xml][timeout:180];(way[building]($BBOX);relation[building]($BBOX);way[highway]($BBOX);way[waterway]($BBOX);way[leisure]($BBOX);way[natural]($BBOX);way[landuse]($BBOX);way[railway]($BBOX););(._;>;);out body;"
+          ENDPOINTS=(
+            "https://overpass-api.de/api/interpreter"
+            "https://overpass.kumi.systems/api/interpreter"
+            "https://overpass.private.coffee/api/interpreter"
+          )
+          DOWNLOADED=0
+          for ENDPOINT in "${ENDPOINTS[@]}"; do
+            echo "Trying OSM endpoint: $ENDPOINT"
+            if curl --fail --location --silent --show-error --max-time 240 \
+              --retry 1 --retry-delay 2 \
+              --user-agent "Ringo-Istanbul-GLB-Build/1.0 (OpenStreetMap data download)" \
+              --header "Accept: application/xml" \
+              --data-urlencode "data=$QUERY" \
+              "$ENDPOINT" -o /tmp/istanbul.osm \
+              && test -s /tmp/istanbul.osm \
+              && grep -q '<osm' /tmp/istanbul.osm; then
+              mv /tmp/istanbul.osm istanbul-glb-gecici/besiktas-ortakoy.osm
+              DOWNLOADED=1
+              echo "OSM data downloaded successfully."
+              break
+            fi
+            echo "Endpoint failed; trying the next mirror."
+          done
+          if [ "$DOWNLOADED" -ne 1 ]; then
+            echo "All Overpass mirrors failed to return valid OSM XML."
             exit 1
           fi
-          curl --fail --location --retry 3 "$URL" -o /tmp/osm2world/release.zip
-          unzip -q /tmp/osm2world/release.zip -d /tmp/osm2world/unpacked
-          find /tmp/osm2world/unpacked -type f \( -name 'osm2world.sh' -o -name 'osm2world' \) -print
+          test -s istanbul-glb-gecici/besiktas-ortakoy.osm
 
-      - name: Convert OSM city data to GLB
+      - name: Build OSM2World from its official source
         shell: bash
         run: |
           set -euo pipefail
-          cd /tmp/osm2world/unpacked
-          LAUNCHER="$(find . -type f -name 'osm2world.sh' -print -quit)"
-          if [ -n "$LAUNCHER" ]; then
-            chmod +x "$LAUNCHER"
-            "$LAUNCHER" convert -i "$GITHUB_WORKSPACE/istanbul-glb-gecici/besiktas-ortakoy.osm" -o "$GITHUB_WORKSPACE/istanbul-glb-gecici/besiktas-ortakoy-sehir.glb" || \
-            "$LAUNCHER" -i "$GITHUB_WORKSPACE/istanbul-glb-gecici/besiktas-ortakoy.osm" -o "$GITHUB_WORKSPACE/istanbul-glb-gecici/besiktas-ortakoy-sehir.glb"
-          else
-            JAR="$(find . -type f -name '*.jar' ! -path '*/lib/*' -print -quit)"
-            test -n "$JAR"
-            java -jar "$JAR" convert -i "$GITHUB_WORKSPACE/istanbul-glb-gecici/besiktas-ortakoy.osm" -o "$GITHUB_WORKSPACE/istanbul-glb-gecici/besiktas-ortakoy-sehir.glb" || \
-            java -jar "$JAR" -i "$GITHUB_WORKSPACE/istanbul-glb-gecici/besiktas-ortakoy.osm" -o "$GITHUB_WORKSPACE/istanbul-glb-gecici/besiktas-ortakoy-sehir.glb"
+          git clone --depth 1 https://github.com/tordanik/OSM2World.git /tmp/OSM2World
+          git clone --depth 1 https://github.com/tordanik/OSM2World-default-style.git /tmp/OSM2World-default-style
+          mvn -B -f /tmp/OSM2World/pom.xml -DskipTests package
+          JAR="$(find /tmp/OSM2World/desktop/target -maxdepth 1 -type f -name 'osm2world-desktop-*.jar' ! -name '*sources*' -print -quit)"
+          if [ -z "$JAR" ]; then
+            echo "Runnable OSM2World desktop JAR was not produced."
+            find /tmp/OSM2World/desktop/target -maxdepth 2 -type f | head -80
+            exit 1
           fi
-          FILE="$GITHUB_WORKSPACE/istanbul-glb-gecici/besiktas-ortakoy-sehir.glb"
-          test -s "$FILE"
-          SIZE="$(wc -c < "$FILE")"
-          MAGIC="$(od -An -tc -N4 "$FILE" | tr -d ' \n')"
+          echo "OSM2WORLD_JAR=$JAR" >> "$GITHUB_ENV"
+          echo "OSM2WORLD_COMMIT=$(git -C /tmp/OSM2World rev-parse HEAD)" >> "$GITHUB_ENV"
+          test -s /tmp/OSM2World-default-style/standard.properties
+
+      - name: Convert Istanbul OSM data to binary GLB
+        shell: bash
+        run: |
+          set -euo pipefail
+          INPUT="$GITHUB_WORKSPACE/istanbul-glb-gecici/besiktas-ortakoy.osm"
+          OUTPUT="$GITHUB_WORKSPACE/istanbul-glb-gecici/besiktas-ortakoy-sehir.glb"
+          java -jar "$OSM2WORLD_JAR" convert \
+            -i "$INPUT" \
+            -o "$OUTPUT" \
+            --config /tmp/OSM2World-default-style/standard.properties
+          test -s "$OUTPUT"
+          SIZE="$(wc -c < "$OUTPUT")"
+          MAGIC="$(od -An -tc -N4 "$OUTPUT" | tr -d ' \n')"
           if [ "$MAGIC" != "glTF" ]; then
-            echo "Output is not a binary GLB."
+            echo "Output is not a binary GLB (magic: $MAGIC)."
             exit 1
           fi
           if [ "$SIZE" -lt 100000 ] || [ "$SIZE" -gt 50000000 ]; then
@@ -86,7 +103,7 @@ jobs:
             exit 1
           fi
           echo "GLB_SIZE=$SIZE" >> "$GITHUB_ENV"
-          echo "GLB_SHA256=$(sha256sum "$FILE" | cut -d ' ' -f 1)" >> "$GITHUB_ENV"
+          echo "GLB_SHA256=$(sha256sum "$OUTPUT" | cut -d ' ' -f 1)" >> "$GITHUB_ENV"
 
       - name: Write source and license record
         shell: bash
@@ -94,21 +111,23 @@ jobs:
           cat > istanbul-glb-gecici/BESIKTAS-ORTAKOY-KAYNAK.txt <<EOF
           Beşiktaş–Ortaköy Istanbul city pilot
           Output: besiktas-ortakoy-sehir.glb
-          Source data: OpenStreetMap contributors
-          Data license: Open Database License (ODbL) 1.0
-          Attribution: © OpenStreetMap contributors
-          OSM2World: https://github.com/tordanik/OSM2World
-          OSM2World project license: MIT
+          Geographic source: OpenStreetMap contributors
+          Geographic data license: Open Database License (ODbL) 1.0
+          Required attribution: © OpenStreetMap contributors
+          OSM2World source: https://github.com/tordanik/OSM2World
+          OSM2World code license: MIT
+          OSM2World default style/resources: CC0 1.0
+          OSM2World source commit: $OSM2WORLD_COMMIT
           BBox (south,west,north,east): 41.0385,29.0070,41.0605,29.0360
           Generated by GitHub Actions.
           GLB bytes: $GLB_SIZE
           SHA256: $GLB_SHA256
 
           IMPORTANT:
-          This is geographic 3D visualization geometry, not yet a game-ready road graph.
+          This is geographic 3D visualization geometry, not yet a complete game-ready road graph.
           Inspect road surfaces, mesh separation, collisions, pedestrian connectivity,
           scale and performance before integrating it into the game.
-          OSM data attribution and ODbL obligations must be retained.
+          Retain OpenStreetMap attribution and comply with ODbL obligations.
           EOF
 
       - name: Commit pilot assets only
